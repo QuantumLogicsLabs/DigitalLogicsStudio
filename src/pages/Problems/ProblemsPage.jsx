@@ -523,6 +523,8 @@ export default function ProblemsPage() {
   const bannerRef = React.useRef(null);
   const tweenRef = React.useRef(null);
   const resumeTimeoutRef = React.useRef(null);
+  const retryTimeoutRef = React.useRef(null);
+  const retryCountRef = React.useRef(0);
 
   const getActiveItem = () => {
     if (topicSlug === "k-map") return "K-Map Arena";
@@ -563,7 +565,18 @@ export default function ProblemsPage() {
     const el = bannerRef.current;
     if (!el) return;
     const maxScroll = el.scrollWidth - el.clientWidth;
-    if (maxScroll <= 0) return;
+    if (maxScroll <= 0) {
+      if (retryCountRef.current < 8) {
+        retryCountRef.current += 1;
+        if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
+        retryTimeoutRef.current = setTimeout(() => {
+          startAutoscroll(fromStart);
+        }, 800);
+      }
+      return;
+    }
+
+    retryCountRef.current = 0; // reset on success
 
     if (tweenRef.current) {
       tweenRef.current.kill();
@@ -572,7 +585,7 @@ export default function ProblemsPage() {
     const currentScroll = el.scrollLeft;
     const targetScroll = fromStart ? maxScroll : 0;
     const distance = Math.abs(currentScroll - targetScroll);
-    const duration = distance / 30; // 30 pixels per second for slow, smooth move
+    const duration = distance / 22; // Slow drift: 22 pixels per second
 
     tweenRef.current = gsap.to(el, {
       scrollLeft: targetScroll,
@@ -600,6 +613,9 @@ export default function ProblemsPage() {
       }
       if (resumeTimeout) {
         clearTimeout(resumeTimeout);
+      }
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current);
       }
     };
   }, [startAutoscroll]);
@@ -1063,9 +1079,9 @@ export default function ProblemsPage() {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              {problemBannerCards.map((card) => (
+              {[...problemBannerCards, ...problemBannerCards].map((card, idx) => (
                 <article
-                  key={card.title}
+                  key={`${card.title}-${idx}`}
                   className="problems-banner-card"
                   style={{ background: card.gradient, cursor: "pointer" }}
                   role="button"
