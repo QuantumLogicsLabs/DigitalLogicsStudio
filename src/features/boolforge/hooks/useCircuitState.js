@@ -10,6 +10,13 @@ import {
   getICHeight,
 } from "../utils";
 
+// DEPRECATED: superseded by useSheets.js, which supports multiple
+// independent circuit sheets and mirrors this same state shape into a
+// single "active" circuit. Kept here as a lightweight, single-circuit
+// alternative for any embed/tooling that doesn't need multi-sheet support
+// (e.g. a future minimal circuit-only embed), and as a reference for the
+// CRUD logic that useSheets duplicates per-sheet.
+//
 // Centralises gates/wires state, id counters, and undo/redo history, plus
 // the CRUD-ish operations that mutate them (add/delete gate, rename,
 // copy/paste/duplicate, merge input gates). Canvas interaction (drag,
