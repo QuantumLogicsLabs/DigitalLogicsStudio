@@ -177,7 +177,7 @@ frontend/
 
 ---
 
-## Local Development
+## Deployment
 
 Install dependencies:
 
