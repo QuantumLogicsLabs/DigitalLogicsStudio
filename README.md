@@ -46,11 +46,17 @@ Boolean algebra (with graded assessments), logic gates, number systems, arithmet
 
 ## Tech Stack
 
-- React 18
-- React Router DOM
-- Axios
-- CSS
-- Create React App
+| Area | Libraries |
+| --- | --- |
+| Framework | React 18, Create React App (`react-scripts` 5) |
+| Routing | React Router DOM v6 |
+| HTTP | Axios |
+| UI / icons | CSS, Font Awesome, Lucide, React Icons, GSAP |
+| Math & charts | mathjs, KaTeX, Recharts |
+| SEO | react-helmet-async, react-snap / Puppeteer prerender |
+| Crypto | tweetnacl, tweetnacl-util (QuantumChat) |
+| Testing | Jest, React Testing Library |
+| Hosting | Vercel |
 
 <<<<<<< HEAD
 ## Features
