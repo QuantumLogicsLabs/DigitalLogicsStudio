@@ -190,7 +190,7 @@ Set `PRERENDER_REQUIRED=true` in the Vercel project if you want prerendered HTML
 
 ## Testing and CI
 
-Build for production:
+The tests cover Boolean-expression parsing and simplification, arithmetic helpers, circuit validation, assessment logic, problem grading and data integrity, and the progress service.
 
 ```bash
 npm run build
