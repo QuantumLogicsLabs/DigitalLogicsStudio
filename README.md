@@ -58,8 +58,7 @@ Boolean algebra (with graded assessments), logic gates, number systems, arithmet
 | Testing | Jest, React Testing Library |
 | Hosting | Vercel |
 
-<<<<<<< HEAD
-## Features
+---
 
 - Interactive digital-logic tools such as Circuit Forge and K-Map Studio
 - Topic-based learning pages for Boolean algebra, number systems, arithmetic, memory, and sequential circuits
