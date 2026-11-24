@@ -186,7 +186,7 @@ The app deploys to **Vercel** as a static site. [vercel.json](vercel.json) does 
 
 Set `PRERENDER_REQUIRED=true` in the Vercel project if you want prerendered HTML in production builds. Prerendering is skipped by default on Vercel. See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for the full checklist.
 
-Start the frontend:
+---
 
 ```bash
 npm start
