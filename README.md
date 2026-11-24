@@ -202,7 +202,7 @@ GitHub Actions ([.github/workflows/pull_request_test.yml](.github/workflows/pull
 
 ## Documentation
 
-Authentication and session restore will fail if the backend is not running on the API URL configured above.
+More detailed guides are in [docs/](docs/README.md):
 
 ## Authentication Flow
 
