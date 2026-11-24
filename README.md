@@ -210,11 +210,7 @@ More detailed guides are in [docs/](docs/README.md):
 - [SEO Architecture](docs/seo-architecture.md)
 - [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Code of Conduct](docs/CODE_OF_CONDUCT.md) · [Changelog](docs/CHANGELOG.md)
 
-- Users can sign up and log in from the navbar
-- After successful authentication, the app returns to the home page
-- A small success alert appears on the home page
-- The logged-in user name is shown in the navbar
-- Logout clears the session and returns the user to the home page
+---
 
 ## Notes
 
