@@ -1,6 +1,10 @@
 # Boolforge Frontend
 
-Boolforge is the React frontend for Digital Logics Studio. It provides interactive digital-logic learning tools, topic pages, and the JWT-based authentication UI used by the connected backend.
+Boolforge is the React frontend for **Digital Logics Studio**. It is an interactive learning platform for Digital Logic Design (DLD) and Computer Organization & Assembly Language (COAL). It includes circuit and K-map tools, theory pages, graded practice problems, an AI tutor, and user accounts.
+
+**Live site:** https://circuits.quantumlogicslimited.com
+
+---
 
 ## Features
 
