@@ -214,12 +214,6 @@ More detailed guides are in [docs/](docs/README.md):
 
 ## Notes
 
-- `.env` files are ignored; `.env.example` stays tracked
-- `package-lock.json` is intentionally tracked for reproducible installs
-<<<<<<< HEAD
-
-## License
-
-Proprietary License. All rights reserved.
-=======
->>>>>>> efd537c1856e1013e0db65e21bd58fc04ec30e05
+- `.env*` files are git-ignored. Only `.env.example` is tracked.
+- `package-lock.json` is tracked so installs are reproducible.
+- `public/sitemap.xml`, `public/robots.txt`, and `react-snap-routes.json` are regenerated on every build. Edit `src/seo/seoCatalog.mjs` instead of these files.
