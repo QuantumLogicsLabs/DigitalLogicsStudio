@@ -204,7 +204,11 @@ GitHub Actions ([.github/workflows/pull_request_test.yml](.github/workflows/pull
 
 More detailed guides are in [docs/](docs/README.md):
 
-## Authentication Flow
+- [Setup Guide](docs/SETUP_GUIDE.md) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Folder Structure](docs/FOLDER_STRUCTURE.md)
+- [API Documentation](docs/API_DOCUMENTATION.md) · [Auth Flow](docs/AUTH_FLOW.md) · [RBAC Flow](docs/RBAC_FLOW.md)
+- [SEO Architecture](docs/seo-architecture.md)
+- [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md) · [Code of Conduct](docs/CODE_OF_CONDUCT.md) · [Changelog](docs/CHANGELOG.md)
 
 - Users can sign up and log in from the navbar
 - After successful authentication, the app returns to the home page
