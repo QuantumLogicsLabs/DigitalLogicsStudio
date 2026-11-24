@@ -133,7 +133,6 @@ Prerender options (environment variables):
 
 ## Project Structure
 
->>>>>>> efd537c1856e1013e0db65e21bd58fc04ec30e05
 ```text
 DigitalLogicsStudio/
 ├── public/
