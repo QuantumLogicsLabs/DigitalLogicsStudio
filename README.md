@@ -171,7 +171,8 @@ frontend/
 │   └── index.js             # Providers + hydrate/render entry point
 ├── .env.example
 ├── package.json
-└── README.md
+├── react-snap-routes.json   # Generated: routes to prerender
+└── vercel.json              # Cache headers, /api rewrite, SPA fallback
 ```
 
 ## Environment
