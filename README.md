@@ -142,13 +142,33 @@ frontend/
 ├── public/                  # index.html, manifest, OG image, generated sitemap/robots
 ├── scripts/                 # Build-time SEO + prerender scripts, import checker
 ├── src/
-│   ├── components/
-│   ├── context/
-│   ├── pages/
-│   ├── services/
-│   ├── utils/
-│   ├── App.js
-│   └── index.js
+│   ├── app/                 # App.js (routes), NotFoundPage, web vitals
+│   ├── auth/                # AuthContext, Login/Signup/ForgotPassword, route guards
+│   ├── features/
+│   │   ├── boolforge/       # Circuit Forge editor (components, hooks, utils)
+│   │   ├── kmap/            # K-Map Generator
+│   │   ├── trainer-board/   # DLD Trainer Board
+│   │   ├── TimeDiagrams/    # Timing diagrams tool
+│   │   ├── dld-theory/      # DLD topic pages, grouped by chapter
+│   │   ├── coal/            # COAL theory + practical playgrounds
+│   │   ├── problems/        # Problems workspace, editor, catalogs, grading tests
+│   │   ├── book/            # Textbook chapter problem solvers
+│   │   ├── home/            # Landing page
+│   │   ├── profile-dashboard/
+│   │   └── settings/
+│   ├── shared/
+│   │   ├── components/      # Navbar, circuit modal, theory/topic building blocks
+│   │   ├── config/          # apiConfig.js (all service URL resolution)
+│   │   ├── context/         # ThemeContext, ToastContext
+│   │   ├── services/        # apiClient, auth, progress, AI, CircuitMind clients
+│   │   ├── quantumchat/     # QuantumChat API client, auth context, crypto
+│   │   ├── widgets/         # BoolMentorWidget, QuantumChatWidget
+│   │   ├── layouts/         # Track home + data-driven topic layouts
+│   │   ├── seo/             # RouteSeoManager, SeoHead, analytics tracker
+│   │   ├── data/ hooks/ styles/ utils/
+│   ├── seo/                 # seoCatalog.mjs (route metadata source of truth)
+│   ├── setupProxy.js        # Dev-only /qc-api proxy for QuantumChat
+│   └── index.js             # Providers + hydrate/render entry point
 ├── .env.example
 ├── .gitignore
 ├── package.json
