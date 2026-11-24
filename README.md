@@ -68,7 +68,68 @@ Boolean algebra (with graded assessments), logic gates, number systems, arithmet
 
 ### Install and run
 
-## Project Structure
+```bash
+npm install
+cp .env.example .env   # then edit the values (see below)
+npm start              # http://localhost:3000
+```
+
+### Environment variables
+
+CRA reads only variables prefixed with `REACT_APP_`. Write each value alone on its line, with no inline comments, because a trailing comment becomes part of the URL.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `REACT_APP_API_URL` | Yes (dev) | DLS backend base URL, e.g. `http://localhost:5000/api`. Production builds fall back to same-origin `/api`, which Vercel rewrites to the backend. |
+| `REACT_APP_SITE_URL` | No | Canonical site URL used for SEO, the sitemap, and `robots.txt`. Defaults to `https://circuits.quantumlogicslimited.com`. |
+| `REACT_APP_AI_URL` | No | Overrides the BoolMentor chat endpoint. Defaults to `REACT_APP_API_URL/ai`. Circuit generation always uses `REACT_APP_API_URL/ai`. |
+| `REACT_APP_CIRCUITMIND_API_URL` | No | CircuitMind hint service. Defaults to `http://localhost:8000` in dev and the hosted instance in production. |
+| `REACT_APP_QUANTUMCHAT_URL` | No | Link to the full QuantumChat app. |
+| `REACT_APP_QUANTUMCHAT_API_URL` | No | QuantumChat backend. In dev, remote URLs go through the `/qc-api` proxy in `src/setupProxy.js` to avoid CORS. If you run it locally, use a port other than 5000 (e.g. `5050`). |
+| `REACT_APP_GA_MEASUREMENT_ID` | No | Google Analytics measurement ID. |
+| `REACT_APP_GOOGLE_SITE_VERIFICATION`, `REACT_APP_BING_SITE_VERIFICATION`, `REACT_APP_FACEBOOK_APP_ID` | No | Search-engine and social meta tags. |
+
+All URL resolution logic lives in [src/shared/config/apiConfig.js](src/shared/config/apiConfig.js).
+
+### Related services
+
+| Service | Used for | Local default |
+| --- | --- | --- |
+| DigitalLogicsStudio-Backend | Auth, progress, problems, AI generate/hint/chat (`/api/*`) | `http://localhost:5000/api` |
+| CircuitMind | Circuit Forge hints | `http://localhost:8000` |
+| QuantumChat backend | Messaging dock | proxied via `/qc-api` |
+
+Login, session restore, progress, problems, and AI features fail when the backend is unreachable. The theory pages and most tools still work without it.
+
+---
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm start` | Start the dev server with hot reload. |
+| `npm test` | Run Jest in watch mode. Use `npm test -- --watchAll=false` for a single run. |
+| `npm run build` | Production build. Runs `prebuild` → CRA build → `postbuild` (see below). |
+| `node scripts/check-imports.js` | Report unresolved relative imports and packages missing from `package.json`. |
+
+### Build pipeline
+
+1. **`prebuild`** runs [scripts/generateSeoAssets.js](scripts/generateSeoAssets.js). It reads [src/seo/seoCatalog.mjs](src/seo/seoCatalog.mjs) and writes `public/sitemap.xml`, `public/robots.txt`, and `react-snap-routes.json`.
+2. **`build`** runs the standard CRA production build into `build/`.
+3. **`postbuild`** runs [scripts/runReactSnap.js](scripts/runReactSnap.js). It serves `build/`, opens every route with Puppeteer, and writes static HTML snapshots plus the `200.html`/`404.html` SPA fallbacks. `src/index.js` hydrates the prerendered markup.
+
+Prerender options (environment variables):
+
+| Variable | Effect |
+| --- | --- |
+| `PRERENDER_REQUIRED` | Local builds fail on prerender errors unless this is `false`. On Vercel, prerendering is **skipped** unless this is `true`. |
+| `PRERENDER_ROUTE` | Prerender only this single route, e.g. `/boolforge`. |
+| `PRERENDER_CONCURRENCY` | Number of parallel pages (default `2`). |
+| `PRERENDER_PORT` | Port for the temporary static server (default `45678`). |
+
+**When you add a new indexable page**, register it in `src/seo/seoCatalog.mjs` so it gets metadata, appears in the sitemap, and is prerendered.
+
+---
 
 =======
 ## Project Structure
