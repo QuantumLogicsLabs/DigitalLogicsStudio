@@ -188,9 +188,7 @@ Set `PRERENDER_REQUIRED=true` in the Vercel project if you want prerendered HTML
 
 ---
 
-```bash
-npm start
-```
+## Testing and CI
 
 Build for production:
 
