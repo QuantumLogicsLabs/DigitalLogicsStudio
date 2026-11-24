@@ -66,11 +66,7 @@ Boolean algebra (with graded assessments), logic gates, number systems, arithmet
 - Node.js 20 (the version CI uses) and npm
 - The **DigitalLogicsStudio-Backend** API running locally, or access to the deployed one
 
-- React 18
-- React Router DOM
-- Axios
-- CSS
-- Create React App
+### Install and run
 
 ## Project Structure
 
