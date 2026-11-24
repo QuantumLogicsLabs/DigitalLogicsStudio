@@ -200,9 +200,7 @@ GitHub Actions ([.github/workflows/pull_request_test.yml](.github/workflows/pull
 
 ---
 
-```text
-../DigitalLogicsStudio-Backend
-```
+## Documentation
 
 Authentication and session restore will fail if the backend is not running on the API URL configured above.
 
