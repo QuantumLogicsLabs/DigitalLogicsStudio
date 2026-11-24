@@ -184,9 +184,7 @@ The app deploys to **Vercel** as a static site. [vercel.json](vercel.json) does 
 - Rewrites `/api/*` to the production DLS backend, so the browser makes same-origin API calls
 - Rewrites every extensionless path to `index.html` for client-side routing
 
-```bash
-npm install
-```
+Set `PRERENDER_REQUIRED=true` in the Vercel project if you want prerendered HTML in production builds. Prerendering is skipped by default on Vercel. See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for the full checklist.
 
 Start the frontend:
 
