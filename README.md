@@ -60,10 +60,7 @@ Boolean algebra (with graded assessments), logic gates, number systems, arithmet
 
 ---
 
-- Interactive digital-logic tools such as Circuit Forge and K-Map Studio
-- Topic-based learning pages for Boolean algebra, number systems, arithmetic, memory, and sequential circuits
-- JWT authentication flow with login, signup, logout, persistent session restore, and navbar-based user state
-- Responsive landing page with search, filtered content sections, and success alerts after authentication
+## Getting Started
 
 ## Tech Stack
 
