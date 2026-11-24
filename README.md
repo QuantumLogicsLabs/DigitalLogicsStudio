@@ -175,13 +175,7 @@ frontend/
 └── vercel.json              # Cache headers, /api rewrite, SPA fallback
 ```
 
-## Environment
-
-Create a local `.env` file from `.env.example`.
-
-```env
-REACT_APP_API_URL=http://localhost:5000/api
-```
+---
 
 ## Local Development
 
