@@ -134,8 +134,13 @@ Prerender options (environment variables):
 ## Project Structure
 
 ```text
-DigitalLogicsStudio/
-├── public/
+frontend/
+├── .github/
+│   ├── pull_request_template.md
+│   └── workflows/pull_request_test.yml   # Runs tests on PRs to main
+├── docs/                    # Detailed docs (architecture, auth, API, deployment, …)
+├── public/                  # index.html, manifest, OG image, generated sitemap/robots
+├── scripts/                 # Build-time SEO + prerender scripts, import checker
 ├── src/
 │   ├── components/
 │   ├── context/
