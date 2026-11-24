@@ -179,7 +179,10 @@ frontend/
 
 ## Deployment
 
-Install dependencies:
+The app deploys to **Vercel** as a static site. [vercel.json](vercel.json) does three things:
+- Sets long-lived immutable cache headers on `/static/*` and asset files
+- Rewrites `/api/*` to the production DLS backend, so the browser makes same-origin API calls
+- Rewrites every extensionless path to `index.html` for client-side routing
 
 ```bash
 npm install
