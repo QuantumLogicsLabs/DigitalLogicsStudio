@@ -193,7 +193,7 @@ Set `PRERENDER_REQUIRED=true` in the Vercel project if you want prerendered HTML
 The tests cover Boolean-expression parsing and simplification, arithmetic helpers, circuit validation, assessment logic, problem grading and data integrity, and the progress service.
 
 ```bash
-npm run build
+npm test -- --watchAll=false
 ```
 
 ## Backend Dependency
