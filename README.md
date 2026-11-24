@@ -170,7 +170,6 @@ frontend/
 │   ├── setupProxy.js        # Dev-only /qc-api proxy for QuantumChat
 │   └── index.js             # Providers + hydrate/render entry point
 ├── .env.example
-├── .gitignore
 ├── package.json
 └── README.md
 ```
