@@ -196,7 +196,7 @@ The tests cover Boolean-expression parsing and simplification, arithmetic helper
 npm test -- --watchAll=false
 ```
 
-## Backend Dependency
+GitHub Actions ([.github/workflows/pull_request_test.yml](.github/workflows/pull_request_test.yml)) installs dependencies on Node 20 and runs the full test suite on every pull request to `main`.
 
 This frontend expects the backend to run separately from the sibling project:
 
