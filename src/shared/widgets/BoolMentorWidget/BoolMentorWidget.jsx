@@ -428,9 +428,8 @@ const ChatInput = React.memo(
 );
 ChatInput.displayName = "ChatInput";
 
-function BoolMentorWidgetInner() {
-  const { user } = useAuth();
-  const messagesEndRef = useRef(null);
+function BoolMentorWidgetInner({ user, storageKey }) {
+  const messagesContainerRef = useRef(null);
   const inputRef = useRef(null);
   const launcherRef = useRef(null);
   const hasInitializedRef = useRef(false);
