@@ -232,7 +232,7 @@ const PanelControls = React.memo(function PanelControls({
 });
 PanelControls.displayName = "PanelControls";
 
-const ChatMessageItem = React.memo(function ChatMessageItem({ message, onRetry }) {
+const ChatMessageItem = React.memo(function ChatMessageItem({ message, onRetry, onContinue, canContinue }) {
   if (message.role === "typing") {
     return (
       <div className="bool-mentor-msg bool-mentor-msg--bot">
