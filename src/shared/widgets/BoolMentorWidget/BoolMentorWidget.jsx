@@ -800,7 +800,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
               <div className="bool-mentor-quick-prompts__grid">
                 {quickPrompts.map((prompt) => (
                   <button
-                    key={prompt.text}
+                    key={prompt.label}
                     type="button"
                     className="bool-mentor-quick-prompt"
                     onClick={() => sendMessage(prompt.text)}
