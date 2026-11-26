@@ -596,6 +596,16 @@ function BoolMentorWidgetInner({ user, storageKey }) {
       const trimmed = text.trim().slice(0, MAX_MESSAGE_LENGTH);
       if (!trimmed || inFlightRef.current) return;
 
+      const conversation = conversationRef.current;
+      const isCurrent = () => conversationRef.current === conversation;
+      const history = buildChatHistory(messagesRef.current);
+      const typingId = generateId();
+      const botId = generateId();
+      const startedAt = Date.now();
+
+      inFlightRef.current = true;
+      stickToBottomRef.current = true;
+      setIsSending(true);
       setMessages((prev) => [
         ...prev,
         { id: generateId(), role: "user", text: trimmed, timestamp: Date.now() },
