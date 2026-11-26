@@ -16,7 +16,7 @@ import {
   topicFromPath,
 } from "../../utils/topicFromPath";
 import "./BoolMentorWidget.css";
-import { renderChatMessage } from "./formatChatMessage";
+import { CopyButton, renderChatMessage } from "./formatChatMessage";
 import {
   COURSE_STORAGE_KEY,
   LEVEL_OPTIONS,
