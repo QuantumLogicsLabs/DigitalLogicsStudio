@@ -634,8 +634,23 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         return;
       }
 
-      try {
-        const { data } = await sendChatMessage(trimmed, buildContext);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      let partial = "";
+      let frame = null;
+
+      // Replaces the typing indicator with the bot message on first write,
+      // then updates it in place.
+      const writeBot = (fields) => {
+        if (!isCurrent()) return;
+        setMessages((prev) => {
+          const bot = { id: botId, role: "bot", text: partial, timestamp: startedAt, streaming: true, ...fields };
+          if (prev.some((message) => message.id === botId)) {
+            return prev.map((message) => (message.id === botId ? bot : message));
+          }
+          return prev.filter((message) => message.id !== typingId).concat(bot);
+        });
+      };
 
         // Validate the response shape before trusting it.
         const reply = typeof data?.reply === "string" && data.reply.trim() ? data.reply : null;
