@@ -349,7 +349,7 @@ const ChatInput = React.memo(
     const textareaRef = useRef(null);
 
     // Merge the forwarded ref with our own local ref so we can both expose
-    // focus() to the parent (Bug 3) and auto-resize the textarea ourselves.
+    // focus() to the parent and auto-resize the textarea ourselves.
     const setRefs = useCallback(
       (node) => {
         textareaRef.current = node;
