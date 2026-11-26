@@ -775,7 +775,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         topicOptions={topicOptions}
       />
 
-      {/* Bug 4 fix: announce new messages to screen readers as they arrive. */}
+      {/* Announce new messages to screen readers as they arrive. */}
       <div
         className="bool-mentor-panel__messages"
         role="log"
