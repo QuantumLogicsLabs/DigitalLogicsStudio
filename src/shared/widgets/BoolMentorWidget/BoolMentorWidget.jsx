@@ -748,7 +748,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         ref={launcherRef}
         type="button"
         className="bool-mentor-launcher"
-        onClick={() => setIsOpen(true)}
+        onClick={handleOpen}
         aria-label="Open BoolMentor chat"
         aria-expanded="false"
         title="BoolMentor"
