@@ -986,6 +986,17 @@ h6.bool-mentor-md__heading {
   cursor: not-allowed;
 }
 
+.bool-mentor-panel__send--stop {
+  background: var(--bool-mentor-surface-light);
+  color: var(--bool-mentor-text);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+}
+
+.bool-mentor-panel__send:focus-visible {
+  outline: 2px solid var(--bool-mentor-primary);
+  outline-offset: 2px;
+}
+
 .bool-mentor-panel__brand {
   margin-top: 8px;
   text-align: center;
