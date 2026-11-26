@@ -611,7 +611,6 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         { id: generateId(), role: "user", text: trimmed, timestamp: startedAt },
         { id: typingId, role: "typing" },
       ]);
-      setIsSending(true);
 
       const typingId = generateId();
       setMessages((prev) => [...prev, { id: typingId, role: "typing" }]);
