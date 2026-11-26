@@ -714,7 +714,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         if (isCurrent()) finish();
       }
     },
-    [buildContext, isSending],
+    [buildContext],
   );
 
   const clearChat = useCallback(() => {
