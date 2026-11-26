@@ -397,6 +397,8 @@ const ChatInput = React.memo(
     const isOverLimit = input.length > MAX_MESSAGE_LENGTH;
     const isSendDisabled = !input.trim() || isOverLimit;
 
+    // The textarea stays editable while a reply streams so the next question
+    // can be drafted; sending waits until the current reply finishes.
     return (
       <form onSubmit={handleSubmit}>
         <div className="bool-mentor-panel__input-row">
