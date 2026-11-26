@@ -261,8 +261,11 @@ const ChatMessageItem = React.memo(function ChatMessageItem({ message, onRetry, 
           👤
         </div>
       )}
-      <div className="bool-mentor-msg__bubble">
-        {isUser || isError ? message.text : renderChatMessage(message.text)}
+      <div
+        className={`bool-mentor-msg__bubble${message.streaming ? " bool-mentor-msg__bubble--streaming" : ""}`}
+        aria-busy={message.streaming ? "true" : undefined}
+      >
+        {isBot ? renderChatMessage(message.text) : message.text}
 
         {/* Bug 6 fix: retry affordance on failed sends, using the stored
             original prompt so the user doesn't have to retype it. */}
