@@ -509,6 +509,13 @@ function BoolMentorWidgetInner({ user, storageKey }) {
     if (container) container.scrollTop = container.scrollHeight;
   }, [messages, isOpen]);
 
+  const handleMessagesScroll = useCallback(() => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+    stickToBottomRef.current = distanceFromBottom < STICK_TO_BOTTOM_THRESHOLD;
+  }, []);
+
   useEffect(() => {
     setRecentTopics((prev) => {
       if (prev[0] === selectedTopic) return prev;
