@@ -659,16 +659,26 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         }
       };
 
-        setMessages((prev) =>
-          prev
-            .filter((message) => message.id !== typingId)
-            .concat({
-              id: generateId(),
-              role: "bot",
-              text: reply || "No response received.",
-              timestamp: Date.now(),
-            }),
-        );
+      try {
+        const { reply, truncated } = await streamChatMessage({
+          message: trimmed,
+          context: buildContext,
+          history,
+          signal: controller.signal,
+          onToken: (_token, fullText) => {
+            partial = fullText;
+            // Batch token updates to one render per animation frame.
+            if (frame === null) {
+              frame = requestAnimationFrame(() => {
+                frame = null;
+                writeBot();
+              });
+            }
+          },
+        });
+        cancelFrame();
+        partial = reply;
+        writeBot({ streaming: false, truncated });
       } catch (error) {
         const isNetworkError =
           error?.message === "Network Error" || error?.code === "ERR_NETWORK";
