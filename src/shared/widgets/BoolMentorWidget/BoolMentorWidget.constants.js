@@ -10,12 +10,21 @@ export const LEVEL_OPTIONS = [
   { value: "advanced", label: "Advanced" },
 ];
 
-export const QUICK_PROMPTS = [
-  { text: "What is a flip-flop?", tag: "DLD" },
-  { text: "Explain Boolean algebra laws", tag: "DLD" },
-  { text: "What is COAL syntax?", tag: "COAL" },
-  { text: "Explain fetch-decode-execute", tag: "COAL" },
-];
+/**
+ * Conversation starters for the welcome screen, tailored to the topic the
+ * learner is on (or has picked in the Topic dropdown).
+ */
+export function buildQuickPrompts(topicLabel) {
+  const topic = topicLabel || "this topic";
+  return [
+    { label: "Explain", text: `Explain ${topic} with a simple example` },
+    { label: "Practice", text: `Give me a practice question on ${topic}` },
+    { label: "Pitfalls", text: `What mistakes do students often make with ${topic}?` },
+    { label: "Recap", text: `Summarize the key ideas of ${topic}` },
+  ];
+}
+
+export const CONTINUE_PROMPT = "Continue from where you stopped.";
 
 export const LEVEL_STORAGE_KEY = "bool-mentor-level";
 export const COURSE_STORAGE_KEY = "bool-mentor-course";
