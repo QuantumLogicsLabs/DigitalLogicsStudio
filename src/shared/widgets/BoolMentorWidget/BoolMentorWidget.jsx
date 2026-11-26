@@ -726,6 +726,11 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   }, [sendMessage]);
 
   const clearChat = useCallback(() => {
+    conversationRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    inFlightRef.current = false;
+    setIsSending(false);
     setMessages([]);
     inputRef.current?.focus();
   }, []);
