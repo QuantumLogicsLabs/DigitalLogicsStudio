@@ -18,6 +18,7 @@ import {
 import "./BoolMentorWidget.css";
 import { CopyButton, renderChatMessage } from "./formatChatMessage";
 import {
+  CONTINUE_PROMPT,
   COURSE_STORAGE_KEY,
   LEVEL_OPTIONS,
   LEVEL_STORAGE_KEY,
