@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import { MessageCircle, Minus, Send, Square, Trash2 } from "lucide-react";
 import { useAuth } from "../../../auth/context/AuthContext";
-import { sendChatMessage } from "../../services/aiService";
+import { streamChatMessage } from "../../services/aiStream";
 import {
   COAL_TOPIC_OPTIONS,
   DLD_TOPIC_OPTIONS,
