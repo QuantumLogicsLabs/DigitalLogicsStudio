@@ -710,7 +710,8 @@ function BoolMentorWidgetInner({ user, storageKey }) {
             .concat(partialBot, errorMessage),
         );
       } finally {
-        setIsSending(false);
+        if (abortRef.current === controller) abortRef.current = null;
+        if (isCurrent()) finish();
       }
     },
     [buildContext, isSending],
