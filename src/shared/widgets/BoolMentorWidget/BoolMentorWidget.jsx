@@ -617,8 +617,8 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         setIsSending(false);
       };
 
-      // Bug 4 fix companion: online/offline guard so a network drop gives a
-      // clear message instead of a generic fetch failure.
+      // Online/offline guard so a network drop gives a clear message instead
+      // of a generic fetch failure.
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         setMessages((prev) =>
           prev
@@ -630,7 +630,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
               originalText: trimmed,
             }),
         );
-        setIsSending(false);
+        finish();
         return;
       }
 
