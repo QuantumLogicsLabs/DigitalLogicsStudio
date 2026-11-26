@@ -490,8 +490,23 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   }, [selectedTopic]);
 
   useEffect(() => {
-    if (!isOpen) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesRef.current = messages;
+  }, [messages]);
+
+  // Persist the conversation for this tab, skipping the per-token updates
+  // while a reply is streaming.
+  useEffect(() => {
+    if (messages.some((m) => m.streaming || m.role === "typing")) return;
+    saveStoredMessages(storageKey, messages);
+  }, [messages, storageKey]);
+
+  // Stop any in-flight reply if the widget unmounts (e.g. account switch).
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (!isOpen || !stickToBottomRef.current) return;
+    const container = messagesContainerRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
   }, [messages, isOpen]);
 
   useEffect(() => {
