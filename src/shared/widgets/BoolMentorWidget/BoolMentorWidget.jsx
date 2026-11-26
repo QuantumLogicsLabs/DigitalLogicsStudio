@@ -594,7 +594,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   const sendMessage = useCallback(
     async (text) => {
       const trimmed = text.trim().slice(0, MAX_MESSAGE_LENGTH);
-      if (!trimmed || isSending) return;
+      if (!trimmed || inFlightRef.current) return;
 
       setMessages((prev) => [
         ...prev,
