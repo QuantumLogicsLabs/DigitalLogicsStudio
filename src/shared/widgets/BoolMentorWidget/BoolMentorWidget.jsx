@@ -370,7 +370,7 @@ const ChatInput = React.memo(
 
     const trySend = useCallback(() => {
       const trimmed = input.trim();
-      if (trimmed && !isSending) {
+      if (trimmed && !isSending && trimmed.length <= MAX_MESSAGE_LENGTH) {
         onSendMessage(trimmed);
         setInput("");
       }
