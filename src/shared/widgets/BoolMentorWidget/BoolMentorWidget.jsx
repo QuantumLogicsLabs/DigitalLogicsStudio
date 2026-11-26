@@ -249,6 +249,8 @@ const ChatMessageItem = React.memo(function ChatMessageItem({ message, onRetry, 
 
   const isUser = message.role === "user";
   const isError = message.role === "error";
+  const isBot = !isUser && !isError;
+  const isIncomplete = isBot && !message.streaming && (message.stopped || message.truncated);
 
   return (
     <div
