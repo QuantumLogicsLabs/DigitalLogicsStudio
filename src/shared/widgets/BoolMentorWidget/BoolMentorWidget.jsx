@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { MessageCircle, Minus, Send, Trash2 } from "lucide-react";
+import { MessageCircle, Minus, Send, Square, Trash2 } from "lucide-react";
 import { useAuth } from "../../../auth/context/AuthContext";
 import { sendChatMessage } from "../../services/aiService";
 import {
