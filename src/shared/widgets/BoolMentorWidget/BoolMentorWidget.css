@@ -631,6 +631,238 @@
   border: 1px solid var(--bool-mentor-code-border);
 }
 
+/* Bot replies get the full panel width so tables and code have room; the
+   bubble must be allowed to shrink (min-width: 0) for inner scrolling. */
+.bool-mentor-msg--bot .bool-mentor-msg__bubble {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ============================================================
+   Markdown inside bot replies
+   ============================================================ */
+.bool-mentor-md {
+  white-space: normal;
+  min-width: 0;
+}
+
+.bool-mentor-md > :first-child {
+  margin-top: 0;
+}
+
+.bool-mentor-md > :last-child {
+  margin-bottom: 0;
+}
+
+.bool-mentor-md p {
+  margin: 0 0 0.6em;
+}
+
+.bool-mentor-md__heading {
+  margin: 0.9em 0 0.4em;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--bool-mentor-text);
+}
+
+h6.bool-mentor-md__heading {
+  font-size: 0.84rem;
+}
+
+.bool-mentor-md__list {
+  margin: 0 0 0.6em;
+  padding-left: 1.3em;
+}
+
+.bool-mentor-md__list li {
+  margin: 0.2em 0;
+}
+
+.bool-mentor-md__list li > p {
+  margin: 0;
+}
+
+.bool-mentor-md__list li > .bool-mentor-md__list {
+  margin: 0.2em 0 0;
+}
+
+.bool-mentor-md__list li::marker {
+  color: var(--bool-mentor-primary);
+}
+
+.bool-mentor-md__quote {
+  margin: 0 0 0.6em;
+  padding: 0.35em 0.8em;
+  border-left: 3px solid var(--bool-mentor-primary);
+  background: rgba(139, 92, 246, 0.08);
+  border-radius: 0 8px 8px 0;
+}
+
+.bool-mentor-md__rule {
+  border: none;
+  border-top: 1px solid var(--bool-mentor-border-light);
+  margin: 0.8em 0;
+}
+
+.bool-mentor-md__table-wrap {
+  margin: 0 0 0.6em;
+  overflow-x: auto;
+  border: 1px solid var(--bool-mentor-code-border);
+  border-radius: 8px;
+}
+
+.bool-mentor-md__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bool-mentor-md__table th,
+.bool-mentor-md__table td {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--bool-mentor-code-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bool-mentor-md__table th {
+  font-weight: 700;
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.bool-mentor-md__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bool-mentor-md__table tbody tr:nth-child(even) td {
+  background: var(--bool-mentor-code-bg);
+}
+
+.bool-mentor-md__code {
+  margin: 0 0 0.6em;
+  border: 1px solid var(--bool-mentor-code-border);
+  border-radius: 8px;
+  background: var(--bool-mentor-code-bg);
+  overflow: hidden;
+}
+
+.bool-mentor-md__code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px 3px 10px;
+  border-bottom: 1px solid var(--bool-mentor-code-border);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bool-mentor-text-muted);
+}
+
+.bool-mentor-md__code pre {
+  margin: 0;
+  padding: 9px 11px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.bool-mentor-md__code code {
+  font-family: ui-monospace, "Cascadia Code", monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* Blinking caret while a reply streams in. */
+.bool-mentor-msg__bubble--streaming .bool-mentor-md > p:last-child::after {
+  content: "▍";
+  margin-left: 1px;
+  color: var(--bool-mentor-primary);
+  animation: boolMentorCaret 1s steps(2, start) infinite;
+}
+
+@keyframes boolMentorCaret {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bool-mentor-msg__bubble--streaming .bool-mentor-md > p:last-child::after {
+    animation: none;
+  }
+}
+
+/* Timestamp + copy row under each message */
+.bool-mentor-msg__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.bool-mentor-msg__meta .bool-mentor-msg__time {
+  margin-top: 0;
+}
+
+.bool-mentor-msg--user .bool-mentor-msg__meta {
+  justify-content: flex-end;
+}
+
+.bool-mentor-copy-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bool-mentor-text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.bool-mentor-copy-btn:hover {
+  color: var(--bool-mentor-text);
+  background: var(--bool-mentor-surface-light);
+  border-color: var(--bool-mentor-border-light);
+}
+
+.bool-mentor-copy-btn:focus-visible,
+.bool-mentor-msg__continue:focus-visible {
+  outline: 2px solid var(--bool-mentor-primary);
+  outline-offset: 1px;
+}
+
+.bool-mentor-msg__note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  font-style: italic;
+  color: var(--bool-mentor-text-muted);
+}
+
+.bool-mentor-msg__continue {
+  font: inherit;
+  font-style: normal;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.12);
+  color: var(--bool-mentor-text);
+  cursor: pointer;
+}
+
+.bool-mentor-msg__continue:hover {
+  background: rgba(139, 92, 246, 0.22);
+}
+
 .bool-mentor-msg--error .bool-mentor-msg__bubble {
   background: var(--bool-mentor-error-bg);
   color: var(--bool-mentor-error-text);
