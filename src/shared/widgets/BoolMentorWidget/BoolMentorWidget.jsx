@@ -818,13 +818,23 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         )}
 
         {messages.map((message) => (
-          <ChatMessageItem key={message.id} message={message} onRetry={sendMessage} />
+          <ChatMessageItem
+            key={message.id}
+            message={message}
+            onRetry={sendMessage}
+            onContinue={continueAnswer}
+            canContinue={message === lastMessage && !isSending}
+          />
         ))}
-        <div ref={messagesEndRef} />
       </div>
 
       <footer className="bool-mentor-panel__footer">
-        <ChatInput ref={inputRef} onSendMessage={sendMessage} isSending={isSending} />
+        <ChatInput
+          ref={inputRef}
+          onSendMessage={sendMessage}
+          onStop={stopGenerating}
+          isSending={isSending}
+        />
         <BrandFooter />
       </footer>
     </section>
@@ -833,4 +843,14 @@ function BoolMentorWidgetInner({ user, storageKey }) {
 
 BoolMentorWidgetInner.displayName = "BoolMentorWidgetInner";
 
-export default React.memo(BoolMentorWidgetInner);
+/**
+ * Keyed by account so signing in or out starts from that account's own saved
+ * conversation instead of showing the previous user's chat.
+ */
+function BoolMentorWidget() {
+  const { user } = useAuth();
+  const storageKey = messagesStorageKey(user?._id || user?.id);
+  return <BoolMentorWidgetInner key={storageKey} user={user} storageKey={storageKey} />;
+}
+
+export default React.memo(BoolMentorWidget);
