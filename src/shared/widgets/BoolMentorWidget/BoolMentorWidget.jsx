@@ -524,7 +524,6 @@ function BoolMentorWidgetInner({ user, storageKey }) {
     });
   }, [selectedTopic]);
 
-  // ── Bug 3 fix: focus management ────────────────────────────────────────
   // Auto-focus the input as soon as the panel opens, instead of leaving
   // focus on the (now hidden) launcher button.
   useEffect(() => {
