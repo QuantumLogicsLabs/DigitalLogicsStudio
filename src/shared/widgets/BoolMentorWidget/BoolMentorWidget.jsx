@@ -806,10 +806,8 @@ function BoolMentorWidgetInner({ user, storageKey }) {
                     onClick={() => sendMessage(prompt.text)}
                     disabled={isSending}
                   >
-                    <span
-                      className={`bool-mentor-prompt-tag bool-mentor-prompt-tag--${prompt.tag.toLowerCase()}`}
-                    >
-                      {prompt.tag}
+                    <span className={`bool-mentor-prompt-tag bool-mentor-prompt-tag--${courseTagClass}`}>
+                      {prompt.label}
                     </span>
                     {prompt.text}
                   </button>
