@@ -565,6 +565,11 @@ function BoolMentorWidgetInner({ user, storageKey }) {
     [selectedTopic],
   );
 
+  const handleOpen = useCallback(() => {
+    stickToBottomRef.current = true;
+    setIsOpen(true);
+  }, []);
+
   // Restore focus to the launcher button once the panel closes, so keyboard
   // users land back where they started instead of losing their place.
   const handleMinimize = useCallback(() => {
