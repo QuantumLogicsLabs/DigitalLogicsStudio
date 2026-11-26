@@ -759,6 +759,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   }
 
   const showWelcome = messages.length === 0;
+  const lastMessage = messages[messages.length - 1];
 
   return (
     <section className="bool-mentor-panel" aria-label="BoolMentor Chat" aria-hidden="false">
