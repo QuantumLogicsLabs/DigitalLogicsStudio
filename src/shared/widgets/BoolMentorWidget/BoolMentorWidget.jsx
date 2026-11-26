@@ -441,7 +441,8 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   const conversationRef = useRef(0);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => loadStoredMessages(storageKey));
+  const messagesRef = useRef(messages);
   const [isSending, setIsSending] = useState(false);
   const [recentTopics, setRecentTopics] = useState([]);
   const [level, setLevel] = useState(() => {
