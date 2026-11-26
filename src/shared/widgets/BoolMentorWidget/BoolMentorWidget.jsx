@@ -735,7 +735,6 @@ function BoolMentorWidgetInner({ user, storageKey }) {
     inputRef.current?.focus();
   }, []);
 
-  // ── Bug 5 fix ─────────────────────────────────────────────────────────
   // This is a client-only widget, so skip rendering entirely on the server
   // rather than relying on a separate isPrerendering() helper whose
   // server/client behaviour could drift and cause a hydration mismatch.
