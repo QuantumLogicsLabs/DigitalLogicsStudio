@@ -24,6 +24,7 @@ import {
   LEVEL_STORAGE_KEY,
   MAX_MESSAGE_LENGTH,
   TOPIC_STORAGE_KEY,
+  buildQuickPrompts,
   generateId,
 } from "./BoolMentorWidget.constants";
 
