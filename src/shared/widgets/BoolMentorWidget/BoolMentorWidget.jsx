@@ -680,8 +680,18 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         partial = reply;
         writeBot({ streaming: false, truncated });
       } catch (error) {
-        const isNetworkError =
-          error?.message === "Network Error" || error?.code === "ERR_NETWORK";
+        cancelFrame();
+        if (!isCurrent()) return;
+
+        if (controller.signal.aborted) {
+          // Stopped by the learner: keep whatever arrived.
+          if (partial.trim()) {
+            writeBot({ streaming: false, stopped: true });
+          } else {
+            setMessages((prev) => prev.filter((message) => message.id !== typingId && message.id !== botId));
+          }
+          return;
+        }
 
         setMessages((prev) =>
           prev
