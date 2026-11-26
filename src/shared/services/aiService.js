@@ -33,9 +33,6 @@ const circuitAiClient = attachErrorInterceptor(
   "Please log in to generate a circuit.",
 );
 
-export const sendChatMessage = (message, context) =>
-  aiClient.post("/chat", { message, context });
-
 export const requestCircuitHint = (payload) =>
   circuitAiClient.post("/hint", payload);
 
