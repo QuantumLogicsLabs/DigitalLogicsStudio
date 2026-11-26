@@ -20,19 +20,6 @@ function attachErrorInterceptor(client, unreachableMessage, unauthorizedMessage)
   return client;
 }
 
-const aiClient = attachErrorInterceptor(
-  axios.create({
-    baseURL: resolveAiBaseUrl(),
-    withCredentials: true,
-    headers: {
-      "Content-Type": "application/json",
-    },
-    timeout: 60000,
-  }),
-  "Cannot reach BoolMentor. Make sure the backend server is running.",
-  "Please log in to use BoolMentor.",
-);
-
 const circuitAiClient = attachErrorInterceptor(
   axios.create({
     baseURL: resolveCircuitAiBaseUrl(),
