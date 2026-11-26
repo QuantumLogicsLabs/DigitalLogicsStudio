@@ -318,6 +318,21 @@ const SendButton = React.memo(function SendButton({ disabled }) {
 });
 SendButton.displayName = "SendButton";
 
+const StopButton = React.memo(function StopButton({ onStop }) {
+  return (
+    <button
+      type="button"
+      className="bool-mentor-panel__send bool-mentor-panel__send--stop"
+      onClick={onStop}
+      aria-label="Stop generating"
+      title="Stop generating"
+    >
+      <Square size={14} fill="currentColor" />
+    </button>
+  );
+});
+StopButton.displayName = "StopButton";
+
 const BrandFooter = React.memo(function BrandFooter() {
   return (
     <p className="bool-mentor-panel__brand">
