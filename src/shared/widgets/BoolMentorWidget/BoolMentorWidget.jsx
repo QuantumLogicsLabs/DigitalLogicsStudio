@@ -777,6 +777,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
 
       {/* Announce new messages to screen readers as they arrive. */}
       <div
+        ref={messagesContainerRef}
         className="bool-mentor-panel__messages"
         role="log"
         aria-live="polite"
