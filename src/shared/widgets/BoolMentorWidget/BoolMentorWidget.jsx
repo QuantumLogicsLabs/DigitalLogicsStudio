@@ -717,6 +717,14 @@ function BoolMentorWidgetInner({ user, storageKey }) {
     [buildContext],
   );
 
+  const stopGenerating = useCallback(() => {
+    abortRef.current?.abort();
+  }, []);
+
+  const continueAnswer = useCallback(() => {
+    sendMessage(CONTINUE_PROMPT);
+  }, [sendMessage]);
+
   const clearChat = useCallback(() => {
     setMessages([]);
     inputRef.current?.focus();
