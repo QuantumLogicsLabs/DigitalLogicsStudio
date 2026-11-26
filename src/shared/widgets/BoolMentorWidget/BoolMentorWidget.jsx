@@ -693,6 +693,17 @@ function BoolMentorWidgetInner({ user, storageKey }) {
           return;
         }
 
+        const errorMessage = {
+          id: generateId(),
+          role: "error",
+          text: error?.message || "Could not reach BoolMentor. Please try again.",
+          originalText: trimmed,
+        };
+        // Keep any text that already arrived (marked failed so it isn't sent
+        // back as history), then the error with its Retry button.
+        const partialBot = partial.trim()
+          ? [{ id: botId, role: "bot", text: partial, timestamp: startedAt, failed: true }]
+          : [];
         setMessages((prev) =>
           prev
             .filter((message) => message.id !== typingId)
