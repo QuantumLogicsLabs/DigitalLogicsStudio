@@ -1,5 +1,7 @@
 import axios from "axios";
-import { resolveAiBaseUrl, resolveCircuitAiBaseUrl } from "../config/apiConfig";
+import { resolveCircuitAiBaseUrl } from "../config/apiConfig";
+
+// BoolMentor chat lives in ./aiStream (streaming fetch client).
 
 function attachErrorInterceptor(client, unreachableMessage, unauthorizedMessage) {
   client.interceptors.response.use(
