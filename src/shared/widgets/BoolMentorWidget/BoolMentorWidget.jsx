@@ -359,8 +359,8 @@ const ChatInput = React.memo(
       [ref],
     );
 
-    // UX Enhancement: auto-resize the textarea as the user types instead of
-    // scrolling inside a fixed-height box.
+    // Auto-resize the textarea as the user types instead of scrolling inside
+    // a fixed-height box.
     useEffect(() => {
       const node = textareaRef.current;
       if (!node) return;
