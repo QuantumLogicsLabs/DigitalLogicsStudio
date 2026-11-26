@@ -279,8 +279,24 @@ const ChatMessageItem = React.memo(function ChatMessageItem({ message, onRetry, 
           </button>
         )}
 
-        {message.timestamp && !isError && (
-          <span className="bool-mentor-msg__time">{formatTimestamp(message.timestamp)}</span>
+        {isIncomplete && (
+          <p className="bool-mentor-msg__note">
+            {message.stopped ? "Stopped." : "This answer was cut off."}
+            {canContinue && (
+              <button type="button" className="bool-mentor-msg__continue" onClick={onContinue}>
+                Continue
+              </button>
+            )}
+          </p>
+        )}
+
+        {!isError && !message.streaming && (
+          <div className="bool-mentor-msg__meta">
+            {message.timestamp && (
+              <span className="bool-mentor-msg__time">{formatTimestamp(message.timestamp)}</span>
+            )}
+            {isBot && message.text && <CopyButton text={message.text} label="Copy answer" />}
+          </div>
         )}
       </div>
     </div>
