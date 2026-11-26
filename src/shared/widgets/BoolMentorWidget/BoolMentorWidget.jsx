@@ -27,6 +27,17 @@ import {
   buildQuickPrompts,
   generateId,
 } from "./BoolMentorWidget.constants";
+import {
+  buildChatHistory,
+  loadStoredMessages,
+  messagesStorageKey,
+  saveStoredMessages,
+} from "./chatSession";
+
+// How close (px) to the bottom counts as "following" the conversation. While
+// following, new tokens keep the view pinned to the latest text; scrolling up
+// to re-read something stops the auto-scroll.
+const STICK_TO_BOTTOM_THRESHOLD = 80;
 
 function getDefaultTopicForCourse(course) {
   return course === "coal"
