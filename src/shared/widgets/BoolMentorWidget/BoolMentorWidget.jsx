@@ -344,7 +344,7 @@ const BrandFooter = React.memo(function BrandFooter() {
 BrandFooter.displayName = "BrandFooter";
 
 const ChatInput = React.memo(
-  React.forwardRef(function ChatInput({ onSendMessage, isSending }, ref) {
+  React.forwardRef(function ChatInput({ onSendMessage, onStop, isSending }, ref) {
     const [input, setInput] = useState("");
     const textareaRef = useRef(null);
 
