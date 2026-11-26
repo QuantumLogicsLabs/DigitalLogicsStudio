@@ -267,8 +267,8 @@ const ChatMessageItem = React.memo(function ChatMessageItem({ message, onRetry, 
       >
         {isBot ? renderChatMessage(message.text) : message.text}
 
-        {/* Bug 6 fix: retry affordance on failed sends, using the stored
-            original prompt so the user doesn't have to retype it. */}
+        {/* Retry affordance on failed sends, using the stored original prompt
+            so the user doesn't have to retype it. */}
         {isError && message.originalText && (
           <button
             type="button"
