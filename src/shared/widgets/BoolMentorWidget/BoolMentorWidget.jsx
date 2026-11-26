@@ -612,8 +612,10 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         { id: typingId, role: "typing" },
       ]);
 
-      const typingId = generateId();
-      setMessages((prev) => [...prev, { id: typingId, role: "typing" }]);
+      const finish = () => {
+        inFlightRef.current = false;
+        setIsSending(false);
+      };
 
       // Bug 4 fix companion: online/offline guard so a network drop gives a
       // clear message instead of a generic fetch failure.
