@@ -706,15 +706,8 @@ function BoolMentorWidgetInner({ user, storageKey }) {
           : [];
         setMessages((prev) =>
           prev
-            .filter((message) => message.id !== typingId)
-            .concat({
-              id: generateId(),
-              role: "error",
-              text: isNetworkError
-                ? "Could not reach DLS Mentor. Check your connection and try again."
-                : error?.message || "Could not reach DLS Mentor. Make sure the AI service is running.",
-              originalText: trimmed,
-            }),
+            .filter((message) => message.id !== typingId && message.id !== botId)
+            .concat(partialBot, errorMessage),
         );
       } finally {
         setIsSending(false);
