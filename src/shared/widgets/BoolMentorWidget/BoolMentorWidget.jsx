@@ -413,7 +413,7 @@ const ChatInput = React.memo(
             aria-label="Chat message"
             maxLength={MAX_MESSAGE_LENGTH + 200}
           />
-          <SendButton disabled={isSendDisabled} />
+          {isSending ? <StopButton onStop={onStop} /> : <SendButton disabled={isSendDisabled} />}
         </div>
         {input.length > MAX_MESSAGE_LENGTH * 0.8 && (
           <div
