@@ -652,8 +652,12 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         });
       };
 
-        // Validate the response shape before trusting it.
-        const reply = typeof data?.reply === "string" && data.reply.trim() ? data.reply : null;
+      const cancelFrame = () => {
+        if (frame !== null) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
+      };
 
         setMessages((prev) =>
           prev
