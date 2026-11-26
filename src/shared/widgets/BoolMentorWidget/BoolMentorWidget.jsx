@@ -788,9 +788,9 @@ function BoolMentorWidgetInner({ user, storageKey }) {
           <>
             <div className="bool-mentor-welcome">
               <p>
-                Hi{user?.name ? ` ${user.name}` : ""}! Ask me about <strong>DLD</strong> (digital logic)
-                or <strong>COAL</strong> (computer organization & assembly) — pick your course above,
-                or try a quick prompt.
+                Hi{user?.name ? ` ${user.name}` : ""}! Ask me anything about <strong>DLD</strong> (digital
+                logic) or <strong>COAL</strong> (computer organization &amp; assembly). I remember the
+                conversation, so follow-up questions work too.
               </p>
             </div>
             <div className="bool-mentor-quick-prompts">
