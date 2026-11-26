@@ -794,7 +794,9 @@ function BoolMentorWidgetInner({ user, storageKey }) {
               </p>
             </div>
             <div className="bool-mentor-quick-prompts">
-              <span className="bool-mentor-quick-prompts__label">Quick prompts</span>
+              <span className="bool-mentor-quick-prompts__label">
+                Start with {topicLabel || "a quick prompt"}
+              </span>
               <div className="bool-mentor-quick-prompts__grid">
                 {QUICK_PROMPTS.map((prompt) => (
                   <button
