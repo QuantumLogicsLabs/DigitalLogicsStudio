@@ -395,7 +395,7 @@ const ChatInput = React.memo(
     );
 
     const isOverLimit = input.length > MAX_MESSAGE_LENGTH;
-    const isSendDisabled = isSending || !input.trim() || isOverLimit;
+    const isSendDisabled = !input.trim() || isOverLimit;
 
     return (
       <form onSubmit={handleSubmit}>
