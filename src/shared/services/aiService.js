@@ -38,5 +38,3 @@ export const requestCircuitHint = (payload) =>
 
 export const generateAiCircuit = (payload) =>
   circuitAiClient.post("/generate-circuit", payload);
-
-export default aiClient;
