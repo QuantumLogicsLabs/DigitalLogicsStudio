@@ -433,6 +433,12 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   const inputRef = useRef(null);
   const launcherRef = useRef(null);
   const hasInitializedRef = useRef(false);
+  const stickToBottomRef = useRef(true);
+  const abortRef = useRef(null);
+  const inFlightRef = useRef(false);
+  // Bumped by "Clear chat" so a reply that is still finishing can tell its
+  // conversation is gone and must not write into the new one.
+  const conversationRef = useRef(0);
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
