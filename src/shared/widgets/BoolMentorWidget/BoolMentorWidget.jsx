@@ -410,7 +410,6 @@ const ChatInput = React.memo(
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about DLD, COAL, circuits, or assembly…"
-            disabled={isSending}
             aria-label="Chat message"
             maxLength={MAX_MESSAGE_LENGTH + 200}
           />
