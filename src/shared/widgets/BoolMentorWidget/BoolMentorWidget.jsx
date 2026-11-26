@@ -782,6 +782,7 @@ function BoolMentorWidgetInner({ user, storageKey }) {
         role="log"
         aria-live="polite"
         aria-atomic="false"
+        onScroll={handleMessagesScroll}
       >
         {showWelcome && (
           <>
