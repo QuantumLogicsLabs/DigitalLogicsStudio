@@ -459,6 +459,9 @@ function BoolMentorWidgetInner({ user, storageKey }) {
   });
 
   const topicOptions = selectedCourse === "coal" ? COAL_TOPIC_OPTIONS : DLD_TOPIC_OPTIONS;
+  const topicLabel = topicOptions.find((option) => option.value === selectedTopic)?.label;
+  const quickPrompts = useMemo(() => buildQuickPrompts(topicLabel), [topicLabel]);
+  const courseTagClass = selectedCourse === "coal" ? "coal" : "dld";
 
   const learnerName = user?.name?.trim() || "Learner";
 
