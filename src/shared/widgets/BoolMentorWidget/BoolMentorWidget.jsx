@@ -608,7 +608,8 @@ function BoolMentorWidgetInner({ user, storageKey }) {
       setIsSending(true);
       setMessages((prev) => [
         ...prev,
-        { id: generateId(), role: "user", text: trimmed, timestamp: Date.now() },
+        { id: generateId(), role: "user", text: trimmed, timestamp: startedAt },
+        { id: typingId, role: "typing" },
       ]);
       setIsSending(true);
 
