@@ -56,10 +56,12 @@ function toLastResult(result) {
   };
 }
 
-export function getCircuitHint({ problem, gates, wires, result, currentTable = [], equations = [], hasMemory = false, requestType = "hint" }) {
+export function getCircuitHint({ problem, gates, wires, result, currentTable = [], equations = [], hasMemory = false, requestType = "hint", level = "beginner", finding = "" }) {
   return circuitMindClient
     .post("/hint", {
       request_type: requestType,
+      learner_level: level,
+      finding,
       problem_title: problem?.title || "",
       problem_description: problem?.description || "",
       inputs: problem?.inputs || [],

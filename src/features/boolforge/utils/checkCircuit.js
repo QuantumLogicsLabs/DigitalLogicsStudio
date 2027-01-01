@@ -6,7 +6,7 @@ const MAX_PROBLEMS = 5;
 const MAX_ROWS = 1024;
 const CLOCK_STEPS = 128;
 
-function gateNames(gates) {
+export function gateNames(gates) {
   const total = {};
   const seen = {};
   const label = (g) => g.label || g.type;
@@ -50,7 +50,7 @@ export function findWiringProblems(gates, wires) {
 }
 
 const key = (label) => String(label || "").trim().toUpperCase();
-const portsOf = (gates, type) => new Map(gates.filter((g) => g.type === type).map((g) => [key(g.label), g]));
+export const portsOf = (gates, type) => new Map(gates.filter((g) => g.type === type).map((g) => [key(g.label), g]));
 
 function sameNames(a, b) {
   return a.size === b.size && [...a.keys()].every((k) => b.has(k));
@@ -58,7 +58,7 @@ function sameNames(a, b) {
 
 // Repeatable test inputs. With a clock, it ticks on every other step and the
 // other inputs only change while it is low.
-function makeSteps(names, memory) {
+export function makeSteps(names, memory) {
   if (!memory && 2 ** names.length <= MAX_ROWS) {
     return Array.from({ length: 2 ** names.length }, (_, row) => names.map((_n, i) => (row >> (names.length - 1 - i)) & 1));
   }
@@ -76,7 +76,7 @@ function makeSteps(names, memory) {
   });
 }
 
-function createRunner(gates, wires, inputs, outputs, names) {
+export function createRunner(gates, wires, inputs, outputs, names) {
   let state = new Map();
   return (values) => {
     const bits = new Map(names.map((n, i) => [inputs.get(n).id, Boolean(values[i])]));

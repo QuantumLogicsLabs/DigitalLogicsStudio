@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BookOpen, Bot, CircleCheck, Lightbulb, Sparkles, Wrench, X } from "lucide-react";
+import { BookOpen, Bot, CircleCheck, Footprints, Lightbulb, Sparkles, Wrench, X } from "lucide-react";
 import { FloatingPanel } from "./FloatingPanel";
 import { CircuitPreview } from "./CircuitPreview";
+import { LEARNER_LEVELS } from "../utils/gateFacts";
 
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const listValues = (values) => Object.entries(values).map(([name, value]) => `${name}=${value}`).join(", ");
@@ -35,12 +36,13 @@ const Preview = ({ answer, onPlace, onDiscard }) => {
   );
 };
 
-const CheckResult = ({ answer, onSelectGate, onShowInputs, onFix }) => {
+const CheckResult = ({ answer, onSelectGates, onShowInputs, onFix, onHint }) => {
   const { kind, problems, goal, total, wrong, memory, sampled, unsure, examples, canFix } = answer;
   const cases = memory ? "steps" : sampled ? "sampled input combinations" : "input combinations";
   const fix = canFix && (
     <div className="ai-result-actions">
-      <button type="button" className="ai-action ai-action--primary" onClick={onFix}>Show a working version</button>
+      {kind !== "names" && <button type="button" className="ai-action ai-action--primary" onClick={onHint}>Give me a hint</button>}
+      <button type="button" className="ai-action" onClick={onFix}>Show a working version</button>
     </div>
   );
 
@@ -52,7 +54,7 @@ const CheckResult = ({ answer, onSelectGate, onShowInputs, onFix }) => {
           {problems.map((p) => (
             <li key={p.text}>
               {p.gateId === undefined ? p.text : (
-                <button type="button" title="Select it on the canvas" onClick={() => onSelectGate(p.gateId)}>{p.text}</button>
+                <button type="button" title="Select it on the canvas" onClick={() => onSelectGates([p.gateId])}>{p.text}</button>
               )}
             </li>
           ))}
@@ -118,14 +120,69 @@ const Dismiss = ({ onClick }) => (
   </button>
 );
 
+const MORE_HINT = ["", "Show me where", "Show me the fix"];
+
+const Hints = ({ answer, onMore, onDismiss, onSelectGates, onShowInputs }) => {
+  const { levels, shown, why, explaining, unsure } = answer;
+  const { gateIds } = levels[shown - 1];
+
+  // Point at the place on the canvas as soon as a hint names it.
+  const selectRef = useRef(onSelectGates);
+  selectRef.current = onSelectGates;
+  useEffect(() => {
+    if (gateIds?.length) selectRef.current(gateIds);
+  }, [gateIds]);
+
+  return (
+    <section className="ai-result ai-result--warn">
+      <Dismiss onClick={onDismiss} />
+      {levels.slice(0, shown).map((hint) => (
+        <div key={hint.title} className="ai-hint">
+          <h3 className="ai-result-title">{hint.title}</h3>
+          <p className="ai-result-text">{hint.text}</p>
+          {hint.inputs && (
+            <button type="button" className="ai-suggestion" onClick={() => onShowInputs(hint.inputs)}>Set these inputs</button>
+          )}
+        </div>
+      ))}
+      {explaining && <p className="ai-result-text">Writing down why…</p>}
+      {why && <p className="ai-result-text ai-result-text--long">{why}</p>}
+      {unsure && <p className="ai-result-text ai-result-text--warning">The expected circuit was designed by AI, so it could be wrong too.</p>}
+      {shown < levels.length && (
+        <div className="ai-result-actions">
+          <button type="button" className="ai-action ai-action--primary" onClick={onMore}>{MORE_HINT[shown]}</button>
+        </div>
+      )}
+    </section>
+  );
+};
+
+const Steps = ({ answer, onGo, onDone }) => {
+  const { steps, index } = answer;
+  const isLast = index === steps.length - 1;
+  return (
+    <section className="ai-result" aria-label="Step by step">
+      <p className="ai-result-meta">Step {index + 1} of {steps.length}</p>
+      <h3 className="ai-result-title">{steps[index].title}</h3>
+      <p className="ai-result-text">{steps[index].text}</p>
+      <div className="ai-result-actions">
+        <button type="button" className="ai-action ai-action--primary" onClick={() => (isLast ? onDone() : onGo(index + 1))}>{isLast ? "Done" : "Next"}</button>
+        <button type="button" className="ai-action" disabled={index === 0} onClick={() => onGo(index - 1)}>Back</button>
+        {!isLast && <button type="button" className="ai-action ai-action--quiet" onClick={onDone}>Show everything</button>}
+      </div>
+    </section>
+  );
+};
+
 const ACTIONS = [
   { name: "explain", label: "Explain", busy: "Explaining…", icon: BookOpen, run: "handleExplain" },
+  { name: "steps", label: "Step by step", icon: Footprints, run: "handleSteps" },
   { name: "check", label: "Check", busy: "Checking…", icon: CircleCheck, run: "handleCheck" },
-  { name: "fix", label: "Fix", busy: "Fixing…", icon: Wrench, run: "handleFix" },
   { name: "hint", label: "Hint", busy: "Thinking…", icon: Lightbulb, run: "handleHint" },
+  { name: "fix", label: "Fix", busy: "Fixing…", icon: Wrench, run: "handleFix" },
 ];
 
-export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGate, onShowInputs }) => {
+export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGates, onShowInputs }) => {
   const { busy, answer } = ai;
   const [change, setChange] = useState("");
   const quickChanges = ai.hasMemory ? ["Add a reset", "Add an enable"] : ["Use only NAND gates", "Add an enable"];
@@ -160,7 +217,15 @@ export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGate,
 
       {hasCircuit && (
         <>
-          <h3 className="ai-label">This circuit</h3>
+          <div className="ai-section-head">
+            <h3 className="ai-label">This circuit</h3>
+            <label>
+              Explain for
+              <select value={ai.level} onChange={(e) => ai.setLevel(e.target.value)}>
+                {LEARNER_LEVELS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+              </select>
+            </label>
+          </div>
           <div className="ai-actions">
             {ACTIONS.map(({ name, label, busy: working, icon: Icon, run }) => (
               <button key={name} type="button" className="ai-action" disabled={Boolean(busy)} onClick={ai[run]}>
@@ -212,11 +277,14 @@ export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGate,
           </div>
         )}
         {answer?.type === "preview" && <Preview answer={answer} onPlace={ai.placePreview} onDiscard={ai.dismiss} />}
-        {answer?.type === "check" && <CheckResult answer={answer} onSelectGate={onSelectGate} onShowInputs={onShowInputs} onFix={ai.handleFix} />}
+        {answer?.type === "check" && <CheckResult answer={answer} onSelectGates={onSelectGates} onShowInputs={onShowInputs} onFix={ai.handleFix} onHint={ai.handleHint} />}
+        {answer?.type === "hint" && <Hints answer={answer} onMore={ai.handleMoreHint} onDismiss={ai.dismiss} onSelectGates={onSelectGates} onShowInputs={onShowInputs} />}
+        {answer?.type === "steps" && <Steps answer={answer} onGo={ai.goToStep} onDone={ai.dismiss} />}
         {answer?.type === "text" && (
           <section className="ai-result">
             <Dismiss onClick={ai.dismiss} />
             <h3 className="ai-result-title">{answer.title}</h3>
+            {answer.note && <p className="ai-result-text ai-result-text--warning">{answer.note}</p>}
             <p className="ai-result-text ai-result-text--long">{answer.text}</p>
           </section>
         )}
@@ -227,6 +295,7 @@ export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGate,
             {answer.text && <p className="ai-result-text">{answer.text}</p>}
             <div className="ai-result-actions">
               <button type="button" className="ai-action" onClick={onOpenSimulate}>Try it in Simulate</button>
+              <button type="button" className="ai-action" onClick={ai.handleSteps}>See it step by step</button>
             </div>
           </section>
         )}
