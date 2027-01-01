@@ -1117,6 +1117,28 @@ h3.ai-label { margin-top: 14px; }
 .ai-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ai-actions .ai-action { display: flex; align-items: center; justify-content: center; gap: 6px; }
 
+.ai-actions .ai-action:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.ai-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
+.ai-section-head .ai-label { margin: 0; }
+.ai-section-head label { font-size: 0.76rem; color: var(--text-color, #e8f0ff); }
+.ai-section-head select {
+  margin-left: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--border-color, #2a3550);
+  border-radius: 6px;
+  background: var(--bg-light, #1e2842);
+  color: inherit;
+  font: inherit;
+}
+.ai-hint + .ai-hint { margin-top: 12px; }
+.ai-hint .ai-result-title { margin-bottom: 4px; }
+.ai-hint .ai-suggestion { margin-top: 8px; }
+
+/* Step by step: later parts stay as an outline so the layout makes sense. */
+.gate.gate--later { opacity: 0.12; pointer-events: none; }
+.gate.gate--current { outline: 3px solid var(--accent-secondary, #00d4ff); outline-offset: 4px; }
+
 .ai-change { margin: 12px 0 0; }
 .ai-change-row { display: flex; gap: 6px; }
 .ai-change-row input {
@@ -1872,25 +1894,25 @@ h3.ai-label { margin-top: 14px; }
     left: 8px;
     right: 8px;
     top: auto;
-    bottom: 8px;
+    bottom: 62px; /* above the chat bar */
     width: auto;
     max-width: none;
-    max-height: min(45%, calc(100% - 16px));
+    max-height: min(42%, calc(100% - 70px));
     overflow-y: auto;
   }
 
   /* Stack AI above Simulate (rather than overlapping) when both are open,
      each capped to roughly half the canvas height. */
   .floating-panel--ai {
-    bottom: calc(45% + 16px);
+    bottom: calc(42% + 70px);
   }
 
   /* If only one of the two panels is open, let it use most of the canvas
-     height instead of staying capped at the "both open" 45% split. */
+     height instead of staying capped at the "both open" split. */
   .canvas-container:has(.floating-panel--simulate):not(:has(.floating-panel--ai)) .floating-panel--simulate,
   .canvas-container:has(.floating-panel--ai):not(:has(.floating-panel--simulate)) .floating-panel--ai {
-    max-height: min(75%, calc(100% - 16px));
-    bottom: 8px;
+    max-height: min(70%, calc(100% - 70px));
+    bottom: 62px;
   }
 }
 

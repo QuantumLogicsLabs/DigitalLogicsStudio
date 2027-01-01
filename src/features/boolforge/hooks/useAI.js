@@ -6,6 +6,9 @@ import { suggestCircuits } from "../utils/circuitSuggestions";
 import { simulateRows } from "../utils/hintContext";
 import { circuitSignature, hasFeedback, logicFromCanvas, outputEquations } from "../utils/circuitLogic";
 import { compareCircuits, findWiringProblems } from "../utils/checkCircuit";
+import { buildSteps } from "../utils/buildSteps";
+import { loadLevel, saveLevel } from "../utils/gateFacts";
+import { makeHints } from "../utils/hintLevels";
 
 const portNames = (gates, type) => gates.filter((g) => g.type === type).map((g) => g.label);
 
@@ -21,18 +24,27 @@ function describePorts(before, after) {
 /**
  * The assistant: build, change, explain, check, fix and hint. One thing runs at
  * a time (busy), and one answer is shown at a time:
- *   { type: "text", title, text }       hint or explanation
+ *   { type: "text", title, text }       explanation, or a hint without a goal
+ *   { type: "hint", levels, shown }     hints that give away more each time
+ *   { type: "steps", steps, index }     the circuit replayed part by part
  *   { type: "check", ... }              result of a check
  *   { type: "error", message, ... }
  *   { type: "placed", title, text }     a circuit was put on the canvas
  *   { type: "preview", ... }            a circuit waiting for a decision
- * Text and check answers describe one exact circuit, so they disappear when it
+ * Answers about the circuit describe one exact circuit, so they disappear when it
  * is edited.
  */
 export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
   const [aiPrompt, setAiPrompt] = useState("");
   const [busy, setBusy] = useState(null);
   const [answer, setAnswer] = useState(null);
+
+  const [level, setLevelState] = useState(loadLevel);
+  const setLevel = useCallback((value) => {
+    saveLevel(value);
+    setLevelState(value);
+    setAnswer((a) => (a?.type === "steps" ? null : a)); // its texts are for the old level
+  }, []);
 
   const signature = useMemo(() => circuitSignature(gates, wires), [gates, wires]);
   const memory = useMemo(() => hasFeedback(gates, wires), [gates, wires]);
@@ -171,32 +183,6 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     return typed && typed !== failedPromptRef.current ? { prompt: typed, title: typed } : null;
   }, [aiPrompt]);
 
-  // ── Explain and hint ─────────────────────────────────────────────────────
-  const describe = useCallback(
-    (requestType, title) => run(requestType, async () => {
-      const canvas = canvasRef.current;
-      const data = await getCircuitHint({
-        requestType,
-        problem: {
-          title: findGoal()?.title || "",
-          inputs: portNames(canvas.gates, "INPUT"),
-          outputs: portNames(canvas.gates, "OUTPUT"),
-        },
-        gates: canvas.gates,
-        wires: canvas.wires,
-        result: null,
-        currentTable: simulateRows(canvas.gates, canvas.wires),
-        equations: outputEquations(canvas.gates, canvas.wires).map((e) => `${e.name} = ${e.expression}`),
-        hasMemory: canvas.memory,
-      });
-      return { type: "text", title, text: data.hint, signature: canvas.signature };
-    }),
-    [run, findGoal]
-  );
-  const handleExplain = useCallback(() => describe("explain", "How it works"), [describe]);
-  const handleHint = useCallback(() => describe("hint", "Hint"), [describe]);
-
-  // ── Check and fix ────────────────────────────────────────────────────────
   const getReference = useCallback(
     async (goal) => {
       if (goal.placed) return goal.placed;
@@ -208,6 +194,98 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     [request]
   );
 
+  // ── Explain and hint ─────────────────────────────────────────────────────
+  const ask = useCallback(
+    (requestType, canvas, { finding, goal = findGoal()?.title } = {}) => getCircuitHint({
+      requestType,
+      level,
+      finding,
+      problem: {
+        title: goal || "",
+        inputs: portNames(canvas.gates, "INPUT"),
+        outputs: portNames(canvas.gates, "OUTPUT"),
+      },
+      gates: canvas.gates,
+      wires: canvas.wires,
+      result: null,
+      currentTable: simulateRows(canvas.gates, canvas.wires),
+      equations: outputEquations(canvas.gates, canvas.wires).map((e) => `${e.name} = ${e.expression}`),
+      hasMemory: canvas.memory,
+    }),
+    [level, findGoal]
+  );
+
+  const handleExplain = useCallback(
+    () => run("explain", async () => {
+      const canvas = canvasRef.current;
+      // The simulator, not the AI, decides whether this is what it should be.
+      // The AI only hears the goal when it is met, so it can't bend the facts.
+      const { placed } = findGoal() || {};
+      const met = Boolean(placed) && compareCircuits(canvas, placed.circuit).kind === "match";
+      const data = await ask("explain", canvas, { goal: met ? placed.title : "" });
+      return {
+        type: "text",
+        title: "How it works",
+        text: data.hint,
+        note: placed && !met ? `This no longer does the same as ${placed.title}. If that isn't on purpose, choose Hint to find out why.` : "",
+        signature: canvas.signature,
+      };
+    }),
+    [run, ask, findGoal]
+  );
+
+  const handleHint = useCallback(
+    () => run("hint", async () => {
+      const canvas = canvasRef.current;
+      const goal = findGoal();
+      const connected = findWiringProblems(canvas.gates, canvas.wires).length === 0;
+      // Without a login, or for a goal that can't be built, there is nothing to
+      // compare with. The AI's hint is still useful then.
+      const reference = goal && connected ? await getReference(goal).catch(() => null) : null;
+      const hints = makeHints(canvas, reference, level);
+      if (hints) return { type: "hint", ...hints, shown: 1, signature: canvas.signature, unsure: Boolean(reference?.warning) };
+      if (reference) {
+        return {
+          type: "check", problems: [], ...compareCircuits(canvas, reference.circuit),
+          goal: reference.title, unsure: Boolean(reference.warning), signature: canvas.signature,
+        };
+      }
+      const data = await ask("hint", canvas);
+      return { type: "text", title: "Hint", text: data.hint, note: "This hint comes from the AI alone and wasn't checked by the simulator.", signature: canvas.signature };
+    }),
+    [run, ask, findGoal, getReference, level]
+  );
+
+  // Shows the next hint. With the last one, the AI adds why the fix works.
+  const handleMoreHint = useCallback(async () => {
+    if (answer?.type !== "hint" || answer.shown >= answer.levels.length) return;
+    const next = { ...answer, shown: answer.shown + 1 };
+    const last = next.shown === next.levels.length && Boolean(next.finding);
+    next.explaining = last;
+    setAnswer(next);
+    if (!last) return;
+    let why = "";
+    try {
+      const data = await ask("fix", canvasRef.current, { finding: next.finding });
+      if (data.source === "llm") why = data.hint;
+    } catch {
+      // The fix itself is already on screen.
+    }
+    setAnswer((a) => (a === next ? { ...a, why, explaining: false } : a));
+  }, [answer, ask]);
+
+  // ── Step by step ─────────────────────────────────────────────────────────
+  const handleSteps = useCallback(() => {
+    if (busyRef.current) return;
+    const canvas = canvasRef.current;
+    setAnswer({ type: "steps", steps: buildSteps(canvas.gates, canvas.wires, level), index: 0, signature: canvas.signature });
+  }, [level]);
+
+  const goToStep = useCallback((index) => {
+    setAnswer((a) => (a?.type === "steps" && index >= 0 && index < a.steps.length ? { ...a, index } : a));
+  }, []);
+
+  // ── Check and fix ────────────────────────────────────────────────────────
   const handleCheck = useCallback(
     () => run("check", async () => {
       const canvas = canvasRef.current;
@@ -260,6 +338,15 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     [run, request, findGoal, aiPrompt]
   );
 
+  // While replaying, the canvas shows only the parts up to the current step.
+  const reveal = useMemo(() => {
+    if (answer?.type !== "steps" || answer.signature !== signature) return null;
+    return {
+      shown: new Set(answer.steps.slice(0, answer.index + 1).flatMap((s) => s.ids)),
+      current: new Set(answer.steps[answer.index].ids),
+    };
+  }, [answer, signature]);
+
   const isCurrent = !answer?.signature || answer.signature === signature;
   return {
     aiPrompt, setAiPrompt,
@@ -267,7 +354,8 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     answer: isCurrent ? answer : null,
     hasMemory: memory,
     handleBuild, trySuggestion, openExample,
-    handleExplain, handleHint, handleCheck, handleFix, handleChange,
+    level, setLevel, reveal,
+    handleExplain, handleHint, handleMoreHint, handleSteps, goToStep, handleCheck, handleFix, handleChange,
     placePreview, dismiss,
   };
 }

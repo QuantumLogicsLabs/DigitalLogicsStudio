@@ -191,6 +191,7 @@ export const CircuitCanvas = ({
   
   onMoveComment = () => {},
 }) => {
+  const reveal = ai?.reveal;
   const finalUpdateComment = updateComment || onUpdateComment || (() => {});
   const finalDeleteComment = deleteComment || onDeleteComment || (() => {});
 
@@ -500,6 +501,8 @@ export const CircuitCanvas = ({
             if (!fromGate || !pts) return null;
 
             const isActive = evaluateGate(fromGate, wire.fromOutputIndex ?? 0);
+            const isLater = reveal && !(reveal.shown.has(wire.fromId) && reveal.shown.has(wire.toId));
+            if (isLater) return null;
 
             return (
               <g
@@ -537,7 +540,7 @@ export const CircuitCanvas = ({
             );
           })}
 
-          {wireRoutes.junctions.map((j) => (
+          {wireRoutes.junctions.filter(() => !reveal).map((j) => (
             <g
               key={j.id}
               className={evaluateGate(gateMap.get(j.fromId), j.outputIndex) ? "wire-on" : "wire-off"}
@@ -621,7 +624,7 @@ export const CircuitCanvas = ({
                 isIC ? "gate--ic" : ""
               } ${selectedGateIds.includes(gate.id) ? "selected" : ""} ${
                 isOutputOn ? "active" : ""
-              }`}
+              }${reveal && !reveal.shown.has(gate.id) ? " gate--later" : ""}${reveal?.current.has(gate.id) ? " gate--current" : ""}`}
               style={{
                 left: gate.x,
                 top: gate.y,
@@ -973,9 +976,9 @@ export const CircuitCanvas = ({
           onClose={onCloseAIPanel}
           hasCircuit={gates.length > 0}
           onOpenSimulate={onOpenSimulate}
-          onSelectGate={(id) => {
+          onSelectGates={(ids) => {
             setSelectedWireIds([]);
-            setSelectedGateIds([id]);
+            setSelectedGateIds(ids);
           }}
           onShowInputs={(values) => setInputs(new Map(
             inputGates.filter((g) => g.label in values).map((g) => [g.id, values[g.label]])
