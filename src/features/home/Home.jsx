@@ -255,7 +255,7 @@ const Home = () => {
                 <div className="home-section-header">
                   <h2 className="home-section-title home-section-title--single-line">Recommended Courses</h2>
                   <p className="home-section-description">
-                    A cleaner study experience with guided COAL resources, a full DLD learning path, and a polished intro to Boolforge.
+                    Two full study paths: Digital Logic Design (DLD) and Computer Organization and Assembly Language (COAL).
                   </p>
                 </div>
 
@@ -291,15 +291,15 @@ const Home = () => {
                       <Sparkles size={20} />
                     </div>
                     <div>
-                      <span className="recommended-course-chip">Boolforge</span>
-                      <h3>Design, simplify, and explore logic with clarity</h3>
+                      <span className="recommended-course-chip">Virtual lab</span>
+                      <h3>Practise on a trainer board without the lab</h3>
                       <p>
-                        Boolforge turns abstract digital logic into interactive visual practice. Build circuits, test expressions, and understand behavior in real time without the usual clutter.
+                        Place ICs on a breadboard, wire them up, flip the switches, and watch the LEDs, just like in your digital logic lab.
                       </p>
                     </div>
                   </div>
-                  <Link to="/boolforge" className="boolforge-spotlight__cta">
-                    Open Boolforge <ArrowRight size={16} />
+                  <Link to="/trainer-board" className="boolforge-spotlight__cta">
+                    Open Trainer Board <ArrowRight size={16} />
                   </Link>
                 </div>
               </section>

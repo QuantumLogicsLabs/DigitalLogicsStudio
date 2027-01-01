@@ -1,12 +1,8 @@
 import { useEffect, useRef } from "react";
-import { Search, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Search, X } from "lucide-react";
 import { useAuth } from "../../../auth/context/AuthContext";
-
-const STATS = [
-  { value: "12+", label: "Interactive Tools" },
-  { value: "200+", label: "Practice Problems" },
-  { value: "Free", label: "Always" },
-];
+import HERO_STATS from "./heroStats";
 
 export default function HeroSection({ searchTerm, setSearchTerm, onSearchSubmit }) {
   const heroRef = useRef(null);
@@ -61,26 +57,33 @@ export default function HeroSection({ searchTerm, setSearchTerm, onSearchSubmit 
         {/* Badge */}
         <div className="hero-badge">
           <span className="hero-badge-dot" aria-hidden="true" />
-          {user ? `Welcome back, ${user.name}` : "Free interactive digital logic platform"}
+          {user ? `Welcome back, ${user.name}` : "Boolforge: free digital logic practice for students"}
         </div>
 
         {/* Heading */}
         <h1>
-          Master Digital Logic{" "}
-          <span className="hero-title-accent">Interactively</span>
+          Build a logic circuit.{" "}
+          <span className="hero-title-accent">Get hints that are tested, not guessed.</span>
         </h1>
 
         {/* Sub-description */}
         <p className="hero-subtitle">
           {user
-            ? "Your workspace is ready. Build circuits, simplify expressions with K-Maps, explore number systems, and tackle problems — all in one place."
-            : "Build circuits visually, simplify Boolean expressions with K-Maps, convert number systems, and solve logic problems — no setup required."}
+            ? "Your workspace is ready. Fix a broken circuit, build your own, or carry on with your practice problems."
+            : "Stuck on a circuit? Boolforge finds the mistake, tests the fix in a simulator, and helps you solve it one hint at a time."}
         </p>
+
+        <div className="hero-actions">
+          <Link to="/boolforge?try=half-adder" className="hero-cta">
+            Try it now <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <span className="hero-cta-note">Fix a broken circuit. No account needed.</span>
+        </div>
 
         {/* Stats row */}
         <div className="hero-stats-marquee" aria-label="Platform statistics">
           <div className="hero-stats-track">
-            {[...STATS, ...STATS].map((s, i) => (
+            {[...HERO_STATS, ...HERO_STATS].map((s, i) => (
               <div key={`${s.label}-${i}`} className="hero-stat-card">
                 <span className="hero-stat-value">{s.value}</span>
                 <span className="hero-stat-label">{s.label}</span>
@@ -90,11 +93,12 @@ export default function HeroSection({ searchTerm, setSearchTerm, onSearchSubmit 
         </div>
 
         {/* Search */}
-        <form className="search-container" onSubmit={onSearchSubmit} role="search">          <div className="home-search-field">
+        <form className="search-container" onSubmit={onSearchSubmit} role="search">
+          <div className="home-search-field">
             <Search size={16} className="search-field-icon" aria-hidden="true" />
             <input
               type="text"
-              placeholder="Search tools — K-Map, Boolean, Flip-Flop..."
+              placeholder="Or search: K-Map, Boolean, Flip-Flop..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="home-search-input"

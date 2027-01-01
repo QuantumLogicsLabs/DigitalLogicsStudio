@@ -288,6 +288,17 @@ export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGates
             <p className="ai-result-text ai-result-text--long">{answer.text}</p>
           </section>
         )}
+        {answer?.type === "challenge" && (
+          <section className="ai-result">
+            <Dismiss onClick={ai.dismiss} />
+            <h3 className="ai-result-title">{answer.title}</h3>
+            <p className="ai-result-text">{answer.text}</p>
+            <div className="ai-result-actions">
+              <button type="button" className="ai-action ai-action--primary" onClick={ai.handleHint}>Give me a hint</button>
+              <button type="button" className="ai-action" onClick={onOpenSimulate}>Try it in Simulate</button>
+            </div>
+          </section>
+        )}
         {answer?.type === "placed" && (
           <section className="ai-result ai-result--good">
             <Dismiss onClick={ai.dismiss} />

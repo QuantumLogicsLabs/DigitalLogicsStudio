@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { parseExpressionToCircuit } from "../../shared/utils/expressionParser";
 import RelatedSeoLinks from "../../shared/seo/RelatedSeoLinks";
 import Navbar from "../../shared/components/navbar";
@@ -14,6 +15,7 @@ import {
   GuidedTour,
 } from "./components";
 import { shouldOfferTour } from "./utils/tourState";
+import { getChallenge } from "./data/challenges";
 import { useToast } from "../../shared/context/ToastContext";
 
 import {
@@ -238,8 +240,23 @@ const Boolforge = ({
     onPlaced: fitAfterPlacing,
   });
 
+  // ── Challenge from the link (/boolforge?try=half-adder) ──────────────────
+  const { search } = useLocation();
+  const challenge = useMemo(
+    () => (embedded ? null : getChallenge(new URLSearchParams(search).get("try"))),
+    [embedded, search]
+  );
+  const startChallengeRef = useRef(ai.startChallenge);
+  startChallengeRef.current = ai.startChallenge;
+  useEffect(() => {
+    if (!challenge) return;
+    startChallengeRef.current(challenge);
+    setShowAIPanel(true);
+  }, [challenge]);
+
   // ── First-visit tour ─────────────────────────────────────────────────────
-  const [tourOpen, setTourOpen] = useState(() => !embedded && shouldOfferTour());
+  // It would cover the challenge, so it waits for a visit without one.
+  const [tourOpen, setTourOpen] = useState(() => !embedded && !challenge && shouldOfferTour());
 
   // ── Custom component dialog ──────────────────────────────────────────────
   const toast = useToast();
