@@ -5,29 +5,32 @@ import { gateFact } from "./gateFacts";
 
 const listValues = (values) => Object.entries(values).map(([name, value]) => `${name}=${value}`).join(", ");
 
+/** Hints for a loose end found by findWiringProblems. */
+export function wiringHints(problem) {
+  const gateIds = problem.gateId === undefined ? [] : [problem.gateId];
+  return [
+    { title: "Nudge", text: "Something isn't connected yet. Follow each signal from left to right and look for a dot without a wire." },
+    { title: "Where to look", text: problem.text, gateIds },
+    {
+      title: "How to fix it",
+      text: gateIds.length
+        ? "Click a dot on the right of one part, then a dot on the left of the next. An input without a wire counts as 0. If you don't need the part, right-click it to remove it."
+        : "Add the missing part from the parts list, then connect it.",
+      gateIds,
+    },
+  ];
+}
+
 /**
  * Three hints that each give away more: a nudge, the place, the fix.
  * Returns { levels: [{ title, text, gateIds?, inputs? }], finding? } or null when
  * the circuit already does what it should. "finding" is what the AI may explain.
+ * reference.circuit is what to compare with; it can also be a truth table (see
+ * expectedPorts), and then equationFor(output) gives the equation, if known.
  */
 export function makeHints(circuit, reference, learner) {
-  const [problem] = findWiringProblems(circuit.gates, circuit.wires);
-  if (problem) {
-    const gateIds = problem.gateId === undefined ? [] : [problem.gateId];
-    return {
-      levels: [
-        { title: "Nudge", text: "Something isn't connected yet. Follow each signal from left to right and look for a dot without a wire." },
-        { title: "Where to look", text: problem.text, gateIds },
-        {
-          title: "How to fix it",
-          text: gateIds.length
-            ? "Click a dot on the right of one part, then a dot on the left of the next. An input without a wire counts as 0. If you don't need the part, right-click it to remove it."
-            : "Add the missing part from the parts list, then connect it.",
-          gateIds,
-        },
-      ],
-    };
-  }
+  const [problem] = findWiringProblems(circuit.gates, circuit.wires, reference?.unused);
+  if (problem) return { levels: wiringHints(problem) };
   if (!reference) return null;
 
   const result = compareCircuits(circuit, reference.circuit);
@@ -59,7 +62,11 @@ export function makeHints(circuit, reference, learner) {
     };
   }
 
-  const goal = outputEquations(reference.circuit.gates, reference.circuit.wires).find((e) => e.name.toUpperCase() === example.output.toUpperCase());
+  const { table } = reference.circuit;
+  const known = table && reference.equationFor?.(example.output);
+  const goal = table
+    ? known && { expression: known }
+    : outputEquations(reference.circuit.gates, reference.circuit.wires).find((e) => e.name.toUpperCase() === example.output.toUpperCase());
   const mine = outputEquations(circuit.gates, circuit.wires).find((e) => e.name === example.output);
   const gateIds = gatesBehind(example.output, circuit.gates, circuit.wires);
   return {
@@ -71,7 +78,9 @@ export function makeHints(circuit, reference, learner) {
         title: "How to fix it",
         text: goal
           ? `${example.output} should be ${goal.expression}.${mine ? ` Yours is ${mine.expression}.` : ""} Compare them part by part.`
-          : "Choose Fix to see a working version, and compare it with yours.",
+          : table
+            ? `Go through the truth table rows where ${example.output} is wrong, and follow each one through your gates.`
+            : "Choose Fix to see a working version, and compare it with yours.",
         gateIds,
       },
     ],

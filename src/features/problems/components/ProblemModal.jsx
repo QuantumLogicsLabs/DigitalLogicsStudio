@@ -218,7 +218,7 @@ const ProblemModal = ({ problem, onClose, onSolved }) => {
 
             {showHint && (
               <section className="prob-section prob-hint" style={{ marginTop: "1rem" }}>
-                <h4>💡 Hint: Truth Table</h4>
+                <h4>Truth table and tip</h4>
                 {problem?.truthTable?.length ? (() => {
                   const rowsPerPage = 16;
                   const totalPages = Math.ceil((problem.truthTable?.length || 0) / rowsPerPage);
@@ -327,7 +327,7 @@ const ProblemModal = ({ problem, onClose, onSolved }) => {
               onClick={() => setShowHint((v) => !v)}
               style={{ marginTop: "1rem" }}
             >
-              {showHint ? "Hide Hint" : "Show Hint"}
+              {showHint ? "Hide truth table and tip" : "Show truth table and tip"}
             </button>
           </div>
 
@@ -402,6 +402,13 @@ const ProblemModal = ({ problem, onClose, onSolved }) => {
                     <span>
                       Click <strong>Submit Circuit</strong> — get instant
                       pass/fail feedback with a truth-table diff
+                    </span>
+                  </div>
+                  <div className="prob-workflow-step">
+                    <span className="prob-workflow-num">?</span>
+                    <span>
+                      Stuck? The <strong>AI Assistant</strong> looks at your own
+                      circuit and shows where it goes wrong
                     </span>
                   </div>
                 </div>

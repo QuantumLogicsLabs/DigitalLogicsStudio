@@ -38,6 +38,8 @@ const Boolforge = ({
   initialWires = null,
   // Zoom/pan to show the whole circuit whenever initialGates is loaded.
   fitOnLoad = false,
+  // Gates to select on the canvas, e.g. the ones a hint is about.
+  highlightGateIds = null,
 }) => {
   const { theme, toggle: toggleTheme } = useTheme();
 
@@ -479,6 +481,10 @@ const Boolforge = ({
     setInputCounter,
     setOutputCounter,
   ]);
+
+  useEffect(() => {
+    if (highlightGateIds) setSelectedGateIds(highlightGateIds);
+  }, [highlightGateIds, setSelectedGateIds]);
 
   // Runs after the loaded gates have rendered, so fitToView measures them.
   // The flag is cleared inside the frame: if gates change again first, the

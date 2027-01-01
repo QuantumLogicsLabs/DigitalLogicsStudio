@@ -18,8 +18,11 @@ export function gateNames(gates) {
   }));
 }
 
-/** Loose ends, as [{ gateId, text }]. These are wrong whatever the goal is. */
-export function findWiringProblems(gates, wires) {
+/**
+ * Loose ends, as [{ gateId, text }]. These are wrong whatever the goal is,
+ * except for inputs the goal doesn't depend on: pass their names as unused.
+ */
+export function findWiringProblems(gates, wires, unused = []) {
   const names = gateNames(gates);
   const used = new Set(wires.map((w) => `${w.toId}:${w.toIndex ?? 0}`));
   const sources = new Set(wires.map((w) => w.fromId));
@@ -30,6 +33,7 @@ export function findWiringProblems(gates, wires) {
 
   gates.forEach((g) => {
     const name = names.get(g.id);
+    if (g.type === "INPUT" && unused.includes(g.label)) return;
     if (!sources.has(g.id) && !targets.has(g.id)) {
       problems.push({ gateId: g.id, text: `${name} isn't connected to anything.` });
       return;
@@ -85,6 +89,30 @@ export function createRunner(gates, wires, inputs, outputs, names) {
   };
 }
 
+// What is expected is a circuit, or a truth table that is always the whole story:
+// { table: { inputs, outputs, rows } }.
+export function expectedPorts(expected) {
+  if (!expected.table) return { in: portsOf(expected.gates, "INPUT"), out: portsOf(expected.gates, "OUTPUT") };
+  const ports = (names) => new Map(names.map((name) => [key(name), { label: name }]));
+  return { in: ports(expected.table.inputs), out: ports(expected.table.outputs) };
+}
+
+export const expectsMemory = (circuit, expected) =>
+  !expected.table && (hasFeedback(circuit.gates, circuit.wires) || hasFeedback(expected.gates, expected.wires));
+
+/** The test inputs with the outputs they should give: [{ values, want }]. */
+export function makeCases(expected, names, memory) {
+  const goal = expectedPorts(expected);
+  if (expected.table) {
+    return expected.table.rows.map((row) => ({
+      values: names.map((n) => Number(row[goal.in.get(n).label])),
+      want: new Map([...goal.out].map(([n, { label }]) => [n, Number(row[label])])),
+    }));
+  }
+  const run = createRunner(expected.gates, expected.wires, goal.in, goal.out, names);
+  return makeSteps(names, memory).map((values) => ({ values, want: run(values) }));
+}
+
 /**
  * Runs both circuits side by side. Returns one of
  *   { kind: "names", inputs, outputs }            ports differ; lists the expected ones
@@ -93,7 +121,7 @@ export function createRunner(gates, wires, inputs, outputs, names) {
  */
 export function compareCircuits(circuit, expected) {
   const mine = { in: portsOf(circuit.gates, "INPUT"), out: portsOf(circuit.gates, "OUTPUT") };
-  const goal = { in: portsOf(expected.gates, "INPUT"), out: portsOf(expected.gates, "OUTPUT") };
+  const goal = expectedPorts(expected);
   const count = (type) => circuit.gates.filter((g) => g.type === type).length;
   const unique = mine.in.size === count("INPUT") && mine.out.size === count("OUTPUT");
   if (!unique || !sameNames(mine.in, goal.in) || !sameNames(mine.out, goal.out)) {
@@ -101,18 +129,16 @@ export function compareCircuits(circuit, expected) {
     return { kind: "names", inputs: labels(goal.in), outputs: labels(goal.out) };
   }
 
-  const memory = hasFeedback(circuit.gates, circuit.wires) || hasFeedback(expected.gates, expected.wires);
+  const memory = expectsMemory(circuit, expected);
   const names = [...mine.in.keys()];
-  const steps = makeSteps(names, memory);
-  const sampled = !memory && 2 ** names.length > MAX_ROWS;
+  const steps = makeCases(expected, names, memory);
+  const sampled = !expected.table && !memory && 2 ** names.length > MAX_ROWS;
   const runMine = createRunner(circuit.gates, circuit.wires, mine.in, mine.out, names);
-  const runGoal = createRunner(expected.gates, expected.wires, goal.in, goal.out, names);
 
   let wrong = 0;
   const examples = [];
-  steps.forEach((values, step) => {
+  steps.forEach(({ values, want }, step) => {
     const got = runMine(values);
-    const want = runGoal(values);
     const output = [...want.keys()].find((n) => want.get(n) !== got.get(n));
     if (!output) return;
     wrong += 1;

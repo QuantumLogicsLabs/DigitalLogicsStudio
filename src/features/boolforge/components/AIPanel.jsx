@@ -114,7 +114,7 @@ const CheckResult = ({ answer, onSelectGates, onShowInputs, onFix, onHint }) => 
   );
 };
 
-const Dismiss = ({ onClick }) => (
+export const Dismiss = ({ onClick }) => (
   <button type="button" className="dismiss-hint" aria-label="Dismiss" onClick={onClick}>
     <X size={13} strokeWidth={2.5} />
   </button>
@@ -122,7 +122,7 @@ const Dismiss = ({ onClick }) => (
 
 const MORE_HINT = ["", "Show me where", "Show me the fix"];
 
-const Hints = ({ answer, onMore, onDismiss, onSelectGates, onShowInputs }) => {
+export const Hints = ({ answer, onMore, onDismiss, onSelectGates, onShowInputs }) => {
   const { levels, shown, why, explaining, unsure } = answer;
   const { gateIds } = levels[shown - 1];
 
