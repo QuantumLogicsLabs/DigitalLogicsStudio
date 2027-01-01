@@ -31,6 +31,7 @@ function describePorts(before, after) {
  *   { type: "error", message, ... }
  *   { type: "placed", title, text }     a circuit was put on the canvas
  *   { type: "preview", ... }            a circuit waiting for a decision
+ *   { type: "challenge", title, text }  a circuit with a mistake to find
  * Answers about the circuit describe one exact circuit, so they disappear when it
  * is edited.
  */
@@ -162,6 +163,25 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
       setAnswer(place({ ...example, circuit, warning: "" }, false, ""));
     },
     [place]
+  );
+
+  // Puts a circuit with a mistake on the canvas. Check and Hint compare it with
+  // the correct one.
+  const startChallenge = useCallback(
+    ({ circuit, goal, goalTitle, logic, title, text }) => {
+      const sheetId = applyCircuit(circuit);
+      placedRef.current.set(sheetId, {
+        circuit: goal,
+        logic,
+        title: goalTitle,
+        warning: "",
+        prompt: "",
+        signature: circuitSignature(goal.gates, goal.wires),
+      });
+      onPlaced?.();
+      setAnswer({ type: "challenge", title, text, signature: circuitSignature(circuit.gates, circuit.wires) });
+    },
+    [applyCircuit, onPlaced]
   );
 
   const placePreview = useCallback(
@@ -353,7 +373,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     busy,
     answer: isCurrent ? answer : null,
     hasMemory: memory,
-    handleBuild, trySuggestion, openExample,
+    handleBuild, trySuggestion, openExample, startChallenge,
     level, setLevel, reveal,
     handleExplain, handleHint, handleMoreHint, handleSteps, goToStep, handleCheck, handleFix, handleChange,
     placePreview, dismiss,
