@@ -17,11 +17,13 @@ import {
   getOrthogonalPoints,
   getWirePoints,
   wirePathD,
+  getLedColor,
 } from "../utils";
 
 import { ZoomWidget } from "./ZoomWidget";
 import { SimulatePanel } from "./SimulatePanel";
 import { AIPanel } from "./AIPanel";
+import { LedSymbol } from "./LedSymbol";
 
 function GenericICSymbol({ name, inputCount, outputCount }) {
   const height = Math.max(
@@ -614,6 +616,8 @@ export const CircuitCanvas = ({
             : 100;
 
           const cfGateId = connectingFrom?.gateId ?? connectingFrom?.gate?.id;
+          const isOutputOn = gate.type === "OUTPUT" && Boolean(evaluateGate(gate));
+          const ledColor = getLedColor(gate);
 
           return (
             <div
@@ -622,7 +626,7 @@ export const CircuitCanvas = ({
               className={`gate ${gate.type === "OUTPUT" ? "output-gate" : ""} ${
                 isIC ? "gate--ic" : ""
               } ${selectedGateIds.includes(gate.id) ? "selected" : ""} ${
-                gate.type === "OUTPUT" && evaluateGate(gate) ? "active" : ""
+                isOutputOn ? "active" : ""
               }`}
               style={{
                 left: gate.x,
@@ -643,7 +647,8 @@ export const CircuitCanvas = ({
               }}
             >
               <div className="gate-content">
-                {gateSymbols[gate.type] ||
+                {(ledColor && <LedSymbol on={isOutputOn} color={ledColor} />) ||
+                  gateSymbols[gate.type] ||
                   (isCustom && icMeta && (
                     <GenericICSymbol
                       name={gate.label}

@@ -781,6 +781,41 @@ body:has(.boolforge-page) {
   box-shadow: 0 0 10px rgba(0, 212, 255, 0.15);
 }
 
+/* ── LED output ──────────────────────────────────────────────────────────── */
+.led-symbol {
+  overflow: visible;
+}
+
+.led-symbol .led-halo {
+  fill: var(--led-color);
+  opacity: 0;
+}
+
+.led-symbol .led-bulb {
+  fill: var(--led-color);
+  fill-opacity: 0.15;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.led-symbol .led-shine {
+  fill: #fff;
+  opacity: 0.2;
+}
+
+.led-symbol--on .led-halo {
+  opacity: 0.35;
+}
+
+.led-symbol--on .led-bulb {
+  fill-opacity: 1;
+  filter: drop-shadow(0 0 8px var(--led-color));
+}
+
+.led-symbol--on .led-shine {
+  opacity: 0.75;
+}
+
 /* Premium Selected Gate glow and border styling */
 .gate.selected,
 .gate--ic.selected {
