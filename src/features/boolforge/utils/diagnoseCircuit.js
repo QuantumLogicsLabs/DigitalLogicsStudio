@@ -1,4 +1,4 @@
-import { createRunner, gateNames, makeSteps, portsOf } from "./checkCircuit";
+import { createRunner, expectsMemory, gateNames, makeCases, portsOf } from "./checkCircuit";
 import { hasFeedback } from "./circuitLogic";
 
 const SWAPS = ["AND", "OR", "NAND", "NOR", "XOR", "XNOR"];
@@ -16,9 +16,8 @@ export function diagnoseCircuit(circuit, expected, now = () => performance.now()
   const { gates, wires } = circuit;
   const inputs = portsOf(gates, "INPUT");
   const ports = [...inputs.keys()];
-  const memory = hasFeedback(gates, wires) || hasFeedback(expected.gates, expected.wires);
-  const runGoal = createRunner(expected.gates, expected.wires, portsOf(expected.gates, "INPUT"), portsOf(expected.gates, "OUTPUT"), ports);
-  const steps = makeSteps(ports, memory).map((values) => ({ values, want: runGoal(values) }));
+  const memory = expectsMemory(circuit, expected);
+  const steps = makeCases(expected, ports, memory);
 
   const agrees = (g, w, step, run) => {
     const got = run(step.values);

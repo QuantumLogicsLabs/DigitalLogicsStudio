@@ -9,10 +9,19 @@ import {
   ChevronLeft,
   ChevronRight,
   Plug,
+  Lightbulb,
+  Bot,
 } from "lucide-react";
 import Boolforge from "../../../features/boolforge/Boolforge";
 import { useAuth } from "../../../auth/context/AuthContext";
-import { validateCircuit } from "../../utils/circuitProblemValidator";
+import { circuitSignature, hasFeedback, outputEquations } from "../../../features/boolforge/utils/circuitLogic";
+import { simulateRows } from "../../../features/boolforge/utils/hintContext";
+import { loadLevel, saveLevel } from "../../../features/boolforge/utils/gateFacts";
+import { makeProblemHints } from "../../../features/boolforge/utils/problemHints";
+import { resolvePorts, validateCircuit } from "../../utils/circuitProblemValidator";
+import { trackPracticeEngagement } from "../../utils/analytics";
+import { getCircuitHint } from "../../services/circuitMindService";
+import ProblemAssistant from "./ProblemAssistant";
 import "./CircuitModal.css";
 
 // ─── Gate Assignment Modal ────────────────────────────────────────────────────
@@ -193,6 +202,14 @@ const CircuitModal = ({
     }
   }
   const [result, setResult] = useState(null);
+  // On small screens the assistant would cover the canvas, so it starts closed.
+  const [assistantOpen, setAssistantOpen] = useState(() => window.innerWidth > 900);
+  const [answer, setAnswer] = useState(null); // see ProblemAssistant
+  const [explaining, setExplaining] = useState(false);
+  const [level, setLevel] = useState(loadLevel);
+  const [highlightGateIds, setHighlightGateIds] = useState(null);
+  const signatureRef = React.useRef("");
+  const autoCheckedRef = React.useRef("");
   const [showAssign, setShowAssign] = useState(false);
   const [completionError, setCompletionError] = useState("");
   const [isSavingCompletion, setIsSavingCompletion] = useState(false);
@@ -226,7 +243,13 @@ const CircuitModal = ({
   const handleCircuitChange = useCallback((g, w) => {
     setGates(g);
     setWires(w);
+    // Moving a gate or switching an input doesn't change what the circuit does,
+    // so its result and hint stay.
+    const signature = circuitSignature(g, w);
+    if (signature === signatureRef.current) return;
+    signatureRef.current = signature;
     setResult(null);
+    setAnswer(null);
     setValidationPage(1);
     solvedNotifiedRef.current = false;
   }, []);
@@ -268,11 +291,86 @@ const CircuitModal = ({
     const useAssignment = isAssigned ? assignment : null;
     const res = validateCircuit(gates, wires, problem, useAssignment);
     setResult(res);
+    setAnswer(null);
     setValidationPage(1);
     if (res.pass) {
       handleSolvedLocally();
       persistSolvedState();
     }
+  };
+
+  const track = (action, params) =>
+    trackPracticeEngagement(action, { problem_id: problem.id, problem_title: problem.title, ...params });
+
+  const handleHint = () => {
+    const useAssignment = isAssigned ? assignment : null;
+    const hints = makeProblemHints({ gates, wires }, problem, useAssignment, level);
+    if (hints.solved) {
+      handleSubmit();
+      return;
+    }
+    setResult(null);
+    setAssistantOpen(true);
+    setAnswer({ type: "hint", ...hints, shown: 1 });
+    track("request_hint", { hint_level: 1 });
+  };
+
+  const askAssistant = (requestType, { finding = "", title = "" } = {}) =>
+    getCircuitHint({
+      requestType,
+      level,
+      finding,
+      problem: { title, inputs: inputGates.map((g) => g.label), outputs: outputGates.map((g) => g.label) },
+      gates,
+      wires,
+      currentTable: simulateRows(gates, wires),
+      equations: outputEquations(gates, wires).map((e) => `${e.name} = ${e.expression}`),
+      hasMemory: hasFeedback(gates, wires),
+    });
+
+  // With the last hint, the AI adds why the fix works.
+  const handleMoreHint = async () => {
+    const next = { ...answer, shown: answer.shown + 1 };
+    next.explaining = next.shown === next.levels.length && Boolean(next.finding);
+    setAnswer(next);
+    track("request_hint", { hint_level: next.shown });
+    if (!next.explaining) return;
+    let why = "";
+    try {
+      const data = await askAssistant("fix", { finding: next.finding });
+      if (data.source === "llm") why = data.hint;
+    } catch {
+      // The fix itself is already on screen.
+    }
+    setAnswer((a) => (a === next ? { ...a, why, explaining: false } : a));
+  };
+
+  const handleExplain = async () => {
+    const signature = circuitSignature(gates, wires);
+    setExplaining(true);
+    setAnswer(null);
+    track("request_explanation");
+    let next;
+    try {
+      // The AI only hears the goal when the circuit meets it, so it describes
+      // what is there and not what should be.
+      const met = validateCircuit(gates, wires, problem, isAssigned ? assignment : null, { stopEarly: true }).pass;
+      const data = await askAssistant("explain", { title: met ? problem.title : "" });
+      next = { type: "text", text: data.hint };
+    } catch (error) {
+      next = { type: "error", text: error.message || "Something went wrong. Please try again." };
+    }
+    setExplaining(false);
+    // An explanation of a circuit that has changed since is no use.
+    if (signatureRef.current === signature) setAnswer(next);
+  };
+
+  // Hints use the problem's names, which a gate on the canvas may not have.
+  const handleShowInputs = (values) => {
+    const ports = resolvePorts(gates, problem, isAssigned ? assignment : null);
+    if (ports.error) return;
+    const byId = new Map(ports.inputs.map((g, i) => [g.id, values[problem.inputs[i]]]));
+    setGates((prev) => prev.map((g) => (byId.get(g.id) === undefined ? g : { ...g, inputValues: [Boolean(byId.get(g.id))] })));
   };
 
   const inputGates = gates.filter((g) => g.type === "INPUT");
@@ -287,11 +385,17 @@ const CircuitModal = ({
     if (!open || !problem || isExperimentMode || !hasRight || isSolvedForUser) {
       return;
     }
+    // Checking a big problem takes a while, so don't repeat it while a gate is
+    // being moved.
+    const checkKey = JSON.stringify([problemId, isAuthenticated, assignment, circuitSignature(gates, wires)]);
+    if (autoCheckedRef.current === checkKey) return;
+    autoCheckedRef.current = checkKey;
     const validationResult = validateCircuit(
       gates,
       wires,
       problem,
       isAssigned ? assignment : null,
+      { stopEarly: true },
     );
     if (!validationResult.pass) return;
     setResult((prev) => {
@@ -306,11 +410,13 @@ const CircuitModal = ({
     handleSolvedLocally,
     hasRight,
     isAssigned,
+    isAuthenticated,
     isExperimentMode,
     isSolvedForUser,
     open,
     persistSolvedState,
     problem,
+    problemId,
     wires,
   ]);
 
@@ -406,6 +512,23 @@ const CircuitModal = ({
           </button>
         )}
 
+        {/* Assistant — graded problems only */}
+        {!isExperimentMode && (
+          <button
+            className={`circuit-modal-ai-btn ${assistantOpen && !result ? "active" : ""}`}
+            aria-pressed={assistantOpen && !result}
+            onClick={() => {
+              // The result takes the assistant's place while it is shown.
+              setAssistantOpen(result ? true : !assistantOpen);
+              setResult(null);
+            }}
+            title="Get hints and explanations for your circuit"
+          >
+            <Bot size={16} style={{ display: "inline", marginRight: 6 }} />
+            AI Assistant
+          </button>
+        )}
+
         {/* Submit — graded problems only */}
         {!isExperimentMode && (
           <button
@@ -474,8 +597,29 @@ const CircuitModal = ({
             simplifiedExpression={isExperimentMode ? boolforgeExpression : null}
             variables={isExperimentMode && !circuit ? variables : emptyVariables}
             fitOnLoad={Boolean(circuit)}
+            highlightGateIds={highlightGateIds}
           />
         </div>
+
+        {!isExperimentMode && assistantOpen && !result && (
+          <ProblemAssistant
+            answer={answer}
+            busy={explaining}
+            level={level}
+            onLevelChange={(value) => {
+              saveLevel(value);
+              setLevel(value);
+            }}
+            canExplain={wires.length > 0}
+            onHint={handleHint}
+            onMoreHint={handleMoreHint}
+            onExplain={handleExplain}
+            onDismiss={() => setAnswer(null)}
+            onClose={() => setAssistantOpen(false)}
+            onSelectGates={setHighlightGateIds}
+            onShowInputs={handleShowInputs}
+          />
+        )}
 
         {/* Result panel — graded problems only */}
         {!isExperimentMode && result && (
@@ -513,6 +657,13 @@ const CircuitModal = ({
                 <X size={16} />
               </button>
             </div>
+
+            {!result.pass && (
+              <button className="circuit-modal-hint-btn" onClick={handleHint}>
+                <Lightbulb size={14} style={{ display: "inline", marginRight: 6 }} />
+                Give me a hint
+              </button>
+            )}
 
             {result.error && (
               <div className="circuit-modal-error-box">

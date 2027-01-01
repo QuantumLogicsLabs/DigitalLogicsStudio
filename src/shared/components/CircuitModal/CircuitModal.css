@@ -238,6 +238,95 @@
   opacity: 0.5;
 }
 
+.circuit-modal-hint-btn {
+  margin: 0.75rem 1rem 0;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid #f59e0b;
+  color: var(--text-color, #e8f0ff);
+  border-radius: 8px;
+  padding: 0.45rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.circuit-modal-hint-btn:hover {
+  background: rgba(245, 158, 11, 0.2);
+}
+
+/* ── Assistant ──────────────────────────────────────────────────────────── */
+.circuit-modal-ai-btn {
+  background: none;
+  border: 1px solid #2563eb;
+  color: var(--text-color, #e8f0ff);
+  border-radius: 8px;
+  padding: 0.45rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.circuit-modal-ai-btn:hover,
+.circuit-modal-ai-btn.active {
+  background: rgba(37, 99, 235, 0.15);
+}
+
+.circuit-modal-assistant {
+  width: 330px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-medium, #141b2d);
+  border-left: 1px solid var(--border-color, #2a3550);
+  color: var(--text-color, #e8f0ff);
+}
+
+.circuit-modal-assistant-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-color, #2a3550);
+}
+
+.circuit-modal-assistant-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.circuit-modal-assistant-close {
+  margin-left: auto;
+  padding: 0.25rem;
+  background: none;
+  border: none;
+  color: var(--secondary-text, #8899aa);
+  cursor: pointer;
+}
+
+/* The chat buttons float over the bottom corner; keep the last line clear. */
+.circuit-modal-assistant-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 1rem 7rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  /* A sheet over the bottom of the window; the canvas is too small to hold it. */
+  .circuit-modal-assistant {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    width: auto;
+    height: 55vh;
+    border-left: none;
+    border-top: 1px solid var(--border-color, #2a3550);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
+  }
+}
+
 .circuit-modal-close-btn {
   margin-left: auto;
   background: none;
