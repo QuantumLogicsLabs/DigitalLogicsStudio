@@ -1,4 +1,4 @@
-import { SINGLE_INPUT_GATES, GATE_HEIGHT, GATE_WIDTH, IC_HEIGHTS, GRID_SIZE } from './constants';
+import { SINGLE_INPUT_GATES, GATE_HEIGHT, IC_HEIGHTS, GRID_SIZE } from './constants';
 import { IC_META, IC_TYPES } from "../../../shared/data/gates";
 
 export function defaultInputCount(type) {
@@ -97,44 +97,28 @@ export function getOrthogonalPoints(fromX, fromY, toX, toY, gridSize = GRID_SIZE
   return { orthogonal: true, fromX, fromY, midX, toX, toY };
 }
 
-export function getWirePoints(fromGate, toGate, fromOutputIndex, toIndex, snap = false, customIcMeta = {}) {
-  const fromX = fromGate.x + GATE_WIDTH;
-  const fromY = getOutputY(fromGate, fromOutputIndex ?? 0, customIcMeta);
-  const toX = toGate.x;
-  const toY = getInputY(toGate, toIndex, customIcMeta);
-  return snap
-    ? getOrthogonalPoints(fromX, fromY, toX, toY)
-    : getCurvePoints(fromX, fromY, toX, toY);
-}
-
 export function wirePathD(pts) {
+  if (pts.points) return `M ${pts.points.map(([x, y]) => `${x} ${y}`).join(" L ")}`;
   if (pts.orthogonal) {
     return `M ${pts.fromX} ${pts.fromY} L ${pts.midX} ${pts.fromY} L ${pts.midX} ${pts.toY} L ${pts.toX} ${pts.toY}`;
   }
   return `M ${pts.fromX} ${pts.fromY} C ${pts.cp1x} ${pts.cp1y}, ${pts.cp2x} ${pts.cp2y}, ${pts.toX} ${pts.toY}`;
 }
 
-export function hitWireAt(x, y, wires, gateMap, radius = 12, snap = false, customIcMeta = {}) {
+// shapes: Map(wireId -> shape), from routeWires.
+export function hitWireAt(x, y, wires, shapes, radius = 12) {
   for (const wire of wires) {
-    const fromGate = gateMap.get(wire.fromId);
-    const toGate = gateMap.get(wire.toId);
-    if (!fromGate || !toGate) continue;
-    const pts = getWirePoints(fromGate, toGate, wire.fromOutputIndex, wire.toIndex, snap, customIcMeta);
+    const pts = shapes.get(wire.id);
+    if (!pts) continue;
 
-    if (pts.orthogonal) {
-      const segments = [
-        [pts.fromX, pts.fromY, pts.midX, pts.fromY],
-        [pts.midX, pts.fromY, pts.midX, pts.toY],
-        [pts.midX, pts.toY, pts.toX, pts.toY],
-      ];
-      for (const [x1, y1, x2, y2] of segments) {
-        const steps = Math.max(4, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 8));
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
-          if (Math.hypot(px - x, py - y) <= radius) return wire;
-        }
-      }
+    if (pts.points) {
+      const hit = pts.points.slice(1).some(([bx, by], i) => {
+        const [ax, ay] = pts.points[i];
+        const nearX = Math.max(Math.min(ax, bx), Math.min(x, Math.max(ax, bx)));
+        const nearY = Math.max(Math.min(ay, by), Math.min(y, Math.max(ay, by)));
+        return Math.hypot(nearX - x, nearY - y) <= radius;
+      });
+      if (hit) return wire;
       continue;
     }
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { parseExpressionToCircuit } from "../../shared/utils/expressionParser";
 import RelatedSeoLinks from "../../shared/seo/RelatedSeoLinks";
 import Navbar from "../../shared/components/navbar";
@@ -18,6 +18,7 @@ import {
   useSheets,
   useCanvasInteractions,
   useSimulation,
+  useWireRoutes,
   useAI,
   useCustomComponents,
 } from "./hooks";
@@ -134,6 +135,7 @@ const Boolforge = ({
     duplicateSelectedGates,
 
     clearCircuit,
+    applyCircuit,
 
     customIcMeta,
 
@@ -155,6 +157,13 @@ const Boolforge = ({
     customIcMeta,
   });
 
+  const wireRoutes = useWireRoutes({
+    gates,
+    wires,
+    customIcMeta,
+    snapEnabled,
+  });
+
   // ── Canvas interactions ──────────────────────────────────────────────────
   const canvas = useCanvasInteractions({
     gates,
@@ -166,7 +175,7 @@ const Boolforge = ({
     setWireIdCounter,
     saveToHistory,
     snapToGrid,
-    snapEnabled,
+    wireRoutes,
     selectedGateIds,
     setSelectedGateIds,
     selectedGate,
@@ -213,6 +222,10 @@ const Boolforge = ({
   } = canvas;
 
   // ── AI ───────────────────────────────────────────────────────────────────
+  const fitAfterPlacing = useCallback(() => {
+    pendingFitRef.current = true;
+  }, []);
+
   const {
     aiPrompt,
     setAiPrompt,
@@ -224,18 +237,20 @@ const Boolforge = ({
     isGenLoading,
     handleGenerateCircuit,
     handleRequestHint,
+    preview,
+    placePreview,
+    discardPreview,
+    genError,
+    trySuggestion,
+    placedNote,
+    setPlacedNote,
   } = useAI({
     gates,
     wires,
     inputGates,
     outputGates,
-    setGates,
-    setWires,
-    setGateIdCounter,
-    setWireIdCounter,
-    setInputCounter,
-    setOutputCounter,
-    saveToHistory,
+    applyCircuit,
+    onPlaced: fitAfterPlacing,
   });
 
   // ── Custom component dialog ──────────────────────────────────────────────
@@ -734,6 +749,7 @@ const Boolforge = ({
           gates={gates}
           wires={wires}
           gateMap={gateMap}
+          wireRoutes={wireRoutes}
           selectedGateIds={
             selectedGateIds
           }
@@ -907,6 +923,15 @@ const Boolforge = ({
           setHintError={
             setHintError
           }
+          aiResult={{
+            preview,
+            placePreview,
+            discardPreview,
+            genError,
+            trySuggestion,
+            placedNote,
+            setPlacedNote,
+          }}
           showGridOverlay={
             showGridOverlay
           }

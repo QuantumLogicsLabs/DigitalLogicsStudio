@@ -30,6 +30,7 @@ function toHintGates(gates) {
     id: g.id,
     type: g.type,
     label: g.label || g.name || g.type,
+    inputs: g.inputs,
   }));
 }
 
@@ -55,7 +56,7 @@ function toLastResult(result) {
   };
 }
 
-export function getCircuitHint({ problem, gates, wires, result }) {
+export function getCircuitHint({ problem, gates, wires, result, currentTable = [] }) {
   return circuitMindClient
     .post("/hint", {
       problem_title: problem?.title || "",
@@ -66,6 +67,7 @@ export function getCircuitHint({ problem, gates, wires, result }) {
       gates: toHintGates(gates),
       wires: toHintWires(wires),
       last_result: toLastResult(result),
+      current_table: currentTable,
     })
     .then((response) => response.data);
 }

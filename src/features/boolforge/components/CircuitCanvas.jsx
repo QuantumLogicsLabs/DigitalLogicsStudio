@@ -15,7 +15,6 @@ import {
   getOutputY,
   getCurvePoints,
   getOrthogonalPoints,
-  getWirePoints,
   wirePathD,
   getLedColor,
 } from "../utils";
@@ -97,6 +96,7 @@ export const CircuitCanvas = ({
   gates,
   wires,
   gateMap,
+  wireRoutes,
   customIcMeta = {},
 
   selectedGateIds,
@@ -184,6 +184,7 @@ export const CircuitCanvas = ({
   hintError,
   setHint,
   setHintError,
+  aiResult,
 
   comments = [],
   commentMode = false,
@@ -502,17 +503,8 @@ export const CircuitCanvas = ({
         <svg className="wire-layer" aria-hidden="true">
           {wires.map((wire) => {
             const fromGate = gateMap.get(wire.fromId);
-            const toGate = gateMap.get(wire.toId);
-            if (!fromGate || !toGate) return null;
-
-            const pts = getWirePoints(
-              fromGate,
-              toGate,
-              wire.fromOutputIndex,
-              wire.toIndex,
-              snapEnabled,
-              customIcMeta
-            );
+            const pts = wireRoutes.shapes.get(wire.id);
+            if (!fromGate || !pts) return null;
 
             const isActive = evaluateGate(fromGate, wire.fromOutputIndex ?? 0);
 
@@ -551,6 +543,15 @@ export const CircuitCanvas = ({
               </g>
             );
           })}
+
+          {wireRoutes.junctions.map((j) => (
+            <g
+              key={j.id}
+              className={evaluateGate(gateMap.get(j.fromId), j.outputIndex) ? "wire-on" : "wire-off"}
+            >
+              <circle className="wire-junction" cx={j.x} cy={j.y} r="5" />
+            </g>
+          ))}
 
           {connectingFrom && connectCursor && (() => {
             const fromGate = gateMap.get(
@@ -982,6 +983,7 @@ export const CircuitCanvas = ({
           hintError={hintError}
           setHint={setHint}
           setHintError={setHintError}
+          {...aiResult}
         />
       )}
 
