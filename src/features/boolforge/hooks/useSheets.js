@@ -2019,6 +2019,31 @@ const sheetsSnapshot = useMemo(
       []
     );
 
+  // ── Apply a whole circuit ────────────────────────────────────────────────
+  // Puts a ready-made circuit on the canvas, or on a new sheet when a name is
+  // given. Replacing the canvas can be undone.
+  const applyCircuit =
+    useCallback(
+      (circuit, { newSheetName = null } = {}) => {
+        const { history: past, historyIndex: at, ...before } = liveRef.current;
+        const next = {
+          ...circuit,
+          // Notes on the old gates would end up on unrelated new ones.
+          comments: newSheetName ? [] : before.comments.filter((c) => c.type !== "component"),
+          commentIdCounter: newSheetName ? 0 : before.commentIdCounter,
+        };
+
+        let states = [next];
+        if (newSheetName) {
+          addSheet(newSheetName);
+        } else {
+          states = [...past.slice(0, at + 1), before, next].slice(-50);
+        }
+        loadCircuitIntoLiveState({ ...next, history: states, historyIndex: states.length - 1 });
+      },
+      [addSheet, loadCircuitIntoLiveState]
+    );
+
   // ── Comments ─────────────────────────────────────────────────────────────
 
   /*
@@ -2278,6 +2303,7 @@ const sheetsSnapshot = useMemo(
     duplicateSelectedGates,
 
     clearCircuit,
+    applyCircuit,
 
     // comment CRUD
     addComment,

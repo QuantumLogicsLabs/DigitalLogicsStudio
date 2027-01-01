@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { GATE_WIDTH, getICHeight, getOutputY, hitWireAt } from "../utils";
+import { GATE_WIDTH, getGateHeight, getICHeight, getOutputY, hitWireAt } from "../utils";
 import { IC_TYPES } from "../../../shared/data/gates";
 
 // Owns all canvas-level interaction: pan/zoom, box selection, gate
@@ -25,7 +25,7 @@ export function useCanvasInteractions({
   deleteWire,
   containerRef,
   canvasRef,
-  snapEnabled = false,
+  wireRoutes,
   customIcMeta = {},
 }) {
   const [zoom, setZoom] = useState(1);
@@ -214,10 +214,10 @@ export function useCanvasInteractions({
     (e) => {
       e.preventDefault();
       const { x, y } = clientToWorld(e.clientX, e.clientY);
-      const hit = hitWireAt(x, y, wires, gateMap, 12, snapEnabled, customIcMeta);
+      const hit = hitWireAt(x, y, wires, wireRoutes.shapes);
       if (hit) deleteWire(hit.id);
     },
-    [clientToWorld, wires, gateMap, deleteWire, snapEnabled,customIcMeta]
+    [clientToWorld, wires, wireRoutes, deleteWire]
   );
 
   const stopPortEvent = useCallback((e) => {
@@ -236,7 +236,7 @@ export function useCanvasInteractions({
         }
         const { x: startX, y: startY } = clientToWorld(e.clientX, e.clientY);
         if (e.button === 0) {
-          const hit = hitWireAt(startX, startY, wires, gateMap, 12, snapEnabled, customIcMeta);
+          const hit = hitWireAt(startX, startY, wires, wireRoutes.shapes);
           if (hit) {
             setSelectedWireIds([hit.id]);
             setSelectedGateIds([]);
@@ -273,16 +273,14 @@ export function useCanvasInteractions({
       connectingFrom, 
       clientToWorld, 
       wires, 
-      gateMap, 
+      wireRoutes, 
       spacePressed, 
       panOffset, 
       selectionToolActive, 
       selectedGateIds, 
       setSelectedWireIds, 
       setSelectedGateIds, 
-      setSelectedGate, 
-      snapEnabled,
-      customIcMeta
+      setSelectedGate
     ]
   );
 
@@ -424,17 +422,25 @@ export function useCanvasInteractions({
   const fitToView = useCallback(() => {
     const container = containerRef.current;
     if (!container || gates.length === 0) return;
-    const GATE_W = 130, GATE_H = 100, PADDING = 40;
+    const GATE_W = 130, PADDING = 40;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     gates.forEach((g) => {
       minX = Math.min(minX, g.x);
       minY = Math.min(minY, g.y);
       maxX = Math.max(maxX, g.x + GATE_W);
-      maxY = Math.max(maxY, g.y + GATE_H);
+      maxY = Math.max(maxY, g.y + getGateHeight(g, customIcMeta) + 20);
     });
     const contentW = maxX - minX + PADDING * 2;
     const contentH = maxY - minY + PADDING * 2;
-    const containerW = container.clientWidth;
+    // Open panels cover the right side, so fit into what is left of it.
+    let containerW = container.clientWidth;
+    if (window.innerWidth > 900) {
+      const left = container.getBoundingClientRect().left;
+      container.querySelectorAll(".floating-panel").forEach((panel) => {
+        const free = panel.getBoundingClientRect().left - left;
+        if (free > container.clientWidth * 0.35) containerW = Math.min(containerW, free);
+      });
+    }
     const containerH = container.clientHeight;
     const scaleX = containerW / contentW;
     const scaleY = containerH / contentH;
@@ -444,7 +450,7 @@ export function useCanvasInteractions({
       x: PADDING * newZoom - minX * newZoom,
       y: PADDING * newZoom - minY * newZoom,
     });
-  }, [gates, containerRef]);
+  }, [gates, containerRef, customIcMeta]);
 
   // ── Effects: space key, wheel zoom, touch listeners ────────────────────
   useEffect(() => {

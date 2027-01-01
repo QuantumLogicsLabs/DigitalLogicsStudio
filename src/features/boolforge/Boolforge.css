@@ -127,6 +127,12 @@
   stroke: transparent;
 }
 
+.wire-layer .wire-junction {
+  pointer-events: none;
+}
+.wire-layer .wire-on .wire-junction { fill: var(--accent-primary, #00ff88); }
+.wire-layer .wire-off .wire-junction { fill: #334155; }
+
 .wire-layer .wire-preview {
   fill: none;
   stroke: var(--accent-secondary, #00d4ff);
@@ -1020,6 +1026,63 @@ body:has(.boolforge-page) {
   display: inline-flex;
   align-items: center;
 }
+
+.ai-response-note { margin: 6px 0 0; color: var(--text-color, #e8f0ff); }
+
+.ai-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ai-suggestion,
+.ai-action {
+  padding: 7px 10px;
+  border: 1px solid var(--border-color, #2a3550);
+  border-radius: 6px;
+  background: var(--bg-light, #1e2842);
+  color: var(--text-color, #e8f0ff);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.ai-suggestion:hover:not(:disabled),
+.ai-action:hover { border-color: var(--accent-secondary, #00d4ff); }
+.ai-suggestion:disabled { opacity: 0.5; cursor: wait; }
+
+.ai-result {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--border-color, #2a3550);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-color, #e8f0ff);
+}
+.ai-result-title { margin: 0 0 8px; font-size: 0.85rem; }
+.ai-result-meta { margin: 6px 0 0; color: var(--secondary-text, #8899aa); }
+.ai-result-text { margin: 6px 0 0; }
+.ai-result-text--warning { padding-left: 8px; border-left: 3px solid #f59e0b; }
+.ai-result-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ai-action--primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+.ai-action--quiet { border-color: transparent; background: transparent; }
+
+.circuit-preview {
+  display: block;
+  width: 100%;
+  max-height: 170px;
+  border-radius: 4px;
+  background: var(--bg-light, #1e2842);
+}
+.circuit-preview-wire { fill: none; stroke: var(--secondary-text, #8899aa); stroke-width: 4; }
+.circuit-preview rect { fill: var(--bg-medium, #141b2d); stroke-width: 4; }
+.circuit-preview-gate rect { stroke: var(--accent-primary, #00ff88); }
+.circuit-preview-port rect { stroke: var(--accent-secondary, #00d4ff); }
+.circuit-preview text { fill: var(--text-color, #e8f0ff); font-size: 26px; font-weight: 600; }
 
 /* ─── Selection Toggle Button (sidebar) ─── */
 .toggle-selection-btn {
