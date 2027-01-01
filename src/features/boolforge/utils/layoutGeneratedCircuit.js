@@ -36,19 +36,24 @@ export function layoutGeneratedCircuit(gates, wires, options = {}) {
     }
   });
 
-  while (queue.length > 0) {
+  const placed = new Set();
+  while (placed.size < ids.length) {
+    if (queue.length === 0) {
+      // Feedback loop: continue from a gate that already has an input placed.
+      const waiting = ids.filter((id) => !placed.has(id));
+      queue.push(waiting.find((id) => layer.has(id)) ?? waiting[0]);
+    }
     const u = queue.shift();
+    if (placed.has(u)) continue;
+    placed.add(u);
+    if (!layer.has(u)) layer.set(u, 0);
     succs.get(u).forEach((v) => {
-      layer.set(v, Math.max(layer.get(v) || 0, (layer.get(u) || 0) + 1));
+      if (placed.has(v)) return;
+      layer.set(v, Math.max(layer.get(v) || 0, layer.get(u) + 1));
       indegree.set(v, indegree.get(v) - 1);
       if (indegree.get(v) === 0) queue.push(v);
     });
   }
-
-  const maxAssigned = Math.max(0, ...layer.values());
-  ids.forEach((id) => {
-    if (!layer.has(id)) layer.set(id, maxAssigned + 1);
-  });
 
   const maxLogic = Math.max(
     0,

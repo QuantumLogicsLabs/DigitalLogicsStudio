@@ -1,7 +1,16 @@
 import { useState } from 'react';
+import { MAX_TRUTH_TABLE_INPUTS } from '../utils/truthTableHelpers';
 
 export function TruthTableGenerator({ truthTable }) {
     const [isOpen, setIsOpen] = useState(false);
+
+    if (truthTable?.tooManyInputs) {
+        return (
+            <button className="tt-button" disabled>
+                Truth table: {MAX_TRUTH_TABLE_INPUTS} inputs max (circuit has {truthTable.tooManyInputs})
+            </button>
+        );
+    }
 
     if (!truthTable?.headers || truthTable.headers.length === 0) {
         return null;

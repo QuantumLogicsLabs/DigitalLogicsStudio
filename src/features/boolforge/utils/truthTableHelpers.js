@@ -1,5 +1,10 @@
-import { IC_META, IC_TYPES } from "../../../shared/data/gates";
-import { evaluateGateWithGates, deriveExpression } from "./circuitHelpers";
+import { deriveExpression } from "./circuitHelpers";
+import { evaluateCircuitGraph } from "./gateLogic";
+
+// Each extra input doubles the rows, and the table is rebuilt on every edit.
+export const MAX_TRUTH_TABLE_INPUTS = 12;
+// Longer formulas are unreadable as a column heading; the output name is shown.
+const MAX_HEADING_GATES = 300;
 
 // Pure function: given the current gates & wires, compute the full truth
 // table { headers, rows }. No React state involved.
@@ -7,6 +12,7 @@ export function generateTruthTable(gates, wires) {
   const inputs = gates.filter((g) => g.type === "INPUT");
   const outputs = gates.filter((g) => g.type === "OUTPUT");
   if (inputs.length === 0 || outputs.length === 0) return { headers: [], rows: [] };
+  if (inputs.length > MAX_TRUTH_TABLE_INPUTS) return { headers: [], rows: [], tooManyInputs: inputs.length };
 
   const intermediates = gates.filter((g) => g.type !== "INPUT" && g.type !== "OUTPUT").sort((a, b) => a.x - b.x);
   const visibleIntermediates = intermediates.filter((g) => {
@@ -39,19 +45,12 @@ export function generateTruthTable(gates, wires) {
       return g;
     });
 
-    const intermediateValues = visibleIntermediates.map((intGate) => {
-      const gate = tempGates.find((g) => g.id === intGate.id);
-      if (IC_TYPES.has(intGate.type)) {
-        const numOut = IC_META[intGate.type].outputs;
-        return Array.from({ length: numOut }, (_, oi) => evaluateGateWithGates(gate, tempGates, wires, oi) ? 1 : 0).join("/");
-      }
-      return evaluateGateWithGates(gate, tempGates, wires) ? 1 : 0;
+    const values = evaluateCircuitGraph(tempGates, wires);
+    const intermediateValues = visibleIntermediates.map((gate) => {
+      const value = values.get(gate.id);
+      return Array.isArray(value) ? value.map(Number).join("/") : Number(Boolean(value));
     });
-
-    const outputValues = outputs.map((outGate) => {
-      const gate = tempGates.find((g) => g.id === outGate.id);
-      return evaluateGateWithGates(gate, tempGates, wires) ? 1 : 0;
-    });
+    const outputValues = outputs.map((gate) => Number(Boolean(values.get(gate.id))));
 
     rows.push([...inputValues.map((v) => (v ? 1 : 0)), ...intermediateValues, ...outputValues]);
   }
@@ -61,8 +60,9 @@ export function generateTruthTable(gates, wires) {
       ...inputs.map((g) => g.label),
       ...visibleIntermediates.map(getIntermediateLabel),
       ...outputs.map((g) => {
-        const expr = deriveExpression(g, gates, wires);
-        return expr && expr !== g.label ? `${g.label}=${expr}` : g.label;
+        const budget = { left: MAX_HEADING_GATES };
+        const expr = deriveExpression(g, gates, wires, 0, new Set(), budget);
+        return budget.left >= 0 && expr && expr !== g.label ? `${g.label}=${expr}` : g.label;
       }),
     ],
     rows,

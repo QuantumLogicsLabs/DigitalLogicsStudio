@@ -61,8 +61,11 @@ export function evaluateGateWithGates(gate, gatesArray, wires, outputIndex = 0) 
 
 // ── deriveExpression ───────────────────────────────────────────────────────
 // Walks the wiring graph backward from a gate to build a boolean expression
-// string (e.g. "A.B+C'").
-export function deriveExpression(gate, gatesArray, wires, depth = 0, visited = new Set()) {
+// string (e.g. "A.B+C'"). Shared logic is expanded every time it is used, so
+// the work can grow exponentially; budget.left caps the gates visited.
+export function deriveExpression(gate, gatesArray, wires, depth = 0, visited = new Set(), budget = { left: Infinity }) {
+  budget.left -= 1;
+  if (budget.left < 0) return "?";
   if (!gate || depth > 20 || visited.has(gate.id)) return "?";
   const newVisited = new Set(visited);
   newVisited.add(gate.id);
@@ -70,7 +73,7 @@ export function deriveExpression(gate, gatesArray, wires, depth = 0, visited = n
     const incoming = wires.find((w) => w.toId === gate.id);
     if (incoming) {
       const src = gatesArray.find((g) => g.id === incoming.fromId);
-      return deriveExpression(src, gatesArray, wires, depth + 1, newVisited);
+      return deriveExpression(src, gatesArray, wires, depth + 1, newVisited, budget);
     }
     return gate.label;
   }
@@ -79,7 +82,7 @@ export function deriveExpression(gate, gatesArray, wires, depth = 0, visited = n
   const slotExprs = {};
   incomingForGate.forEach((w) => {
     const src = gatesArray.find((g) => g.id === w.fromId);
-    slotExprs[w.toIndex] = deriveExpression(src, gatesArray, wires, depth + 1, newVisited);
+    slotExprs[w.toIndex] = deriveExpression(src, gatesArray, wires, depth + 1, newVisited, budget);
   });
   const slots = Object.keys(slotExprs).sort((a, b) => Number(a) - Number(b)).map((k) => slotExprs[k]);
   if (slots.length === 0) return gate.label || gate.type;
