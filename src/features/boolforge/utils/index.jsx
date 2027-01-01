@@ -5,5 +5,6 @@ export * from './circuitHelpers';
 export * from './truthTableHelpers';
 export * from './layoutGeneratedCircuit';
 export * from './wireRouting';
+export * from './circuitLogic';
 export * from "./normalizeGeneratedCircuit";
 export * from "./ledOutput";

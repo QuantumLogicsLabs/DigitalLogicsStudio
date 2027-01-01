@@ -13,11 +13,11 @@ circuitMindClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 429) {
-      error.message = "Too many hint requests — wait a moment and try again.";
+      error.message = "Too many requests. Wait a moment and try again.";
     } else if (typeof error.response?.data?.detail === "string") {
       error.message = error.response.data.detail;
     } else if (!error.response) {
-      error.message = "Couldn't reach the CircuitMind hint service.";
+      error.message = "Couldn't reach CircuitMind. Check your connection and try again.";
     }
     return Promise.reject(error);
   },
@@ -56,9 +56,10 @@ function toLastResult(result) {
   };
 }
 
-export function getCircuitHint({ problem, gates, wires, result, currentTable = [] }) {
+export function getCircuitHint({ problem, gates, wires, result, currentTable = [], equations = [], hasMemory = false, requestType = "hint" }) {
   return circuitMindClient
     .post("/hint", {
+      request_type: requestType,
       problem_title: problem?.title || "",
       problem_description: problem?.description || "",
       inputs: problem?.inputs || [],
@@ -68,6 +69,8 @@ export function getCircuitHint({ problem, gates, wires, result, currentTable = [
       wires: toHintWires(wires),
       last_result: toLastResult(result),
       current_table: currentTable,
+      equations,
+      has_memory: hasMemory,
     })
     .then((response) => response.data);
 }

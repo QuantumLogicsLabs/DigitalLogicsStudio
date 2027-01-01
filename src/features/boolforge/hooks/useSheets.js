@@ -1499,6 +1499,19 @@ const sheetsSnapshot = useMemo(
       []
     );
 
+  // Sets several inputs at once: Map(gate ID -> 0/1).
+  const setInputs =
+    useCallback(
+      (values) => {
+        setGates((prev) =>
+          prev.map((g) =>
+            values.has(g.id) ? { ...g, inputValues: [Boolean(values.get(g.id))] } : g
+          )
+        );
+      },
+      []
+    );
+
   // ── Merge input gates ────────────────────────────────────────────────────
   const mergeInputGates =
     useCallback(
@@ -2021,7 +2034,7 @@ const sheetsSnapshot = useMemo(
 
   // ── Apply a whole circuit ────────────────────────────────────────────────
   // Puts a ready-made circuit on the canvas, or on a new sheet when a name is
-  // given. Replacing the canvas can be undone.
+  // given. Replacing the canvas can be undone. Returns the ID of the sheet.
   const applyCircuit =
     useCallback(
       (circuit, { newSheetName = null } = {}) => {
@@ -2034,14 +2047,16 @@ const sheetsSnapshot = useMemo(
         };
 
         let states = [next];
+        let sheetId = activeSheetId;
         if (newSheetName) {
-          addSheet(newSheetName);
+          sheetId = addSheet(newSheetName);
         } else {
           states = [...past.slice(0, at + 1), before, next].slice(-50);
         }
         loadCircuitIntoLiveState({ ...next, history: states, historyIndex: states.length - 1 });
+        return sheetId;
       },
-      [addSheet, loadCircuitIntoLiveState]
+      [activeSheetId, addSheet, loadCircuitIntoLiveState]
     );
 
   // ── Comments ─────────────────────────────────────────────────────────────
@@ -2294,6 +2309,7 @@ const sheetsSnapshot = useMemo(
     cancelRename,
 
     toggleInput,
+    setInputs,
 
     mergeInputGates,
     deleteWire,

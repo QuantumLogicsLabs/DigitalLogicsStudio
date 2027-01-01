@@ -59,6 +59,27 @@ export function evaluateGateWithGates(gate, gatesArray, wires, outputIndex = 0) 
   return val ?? false;
 }
 
+// True when one of the operators is used outside all brackets.
+function hasOuter(expression, operators) {
+  let depth = 0;
+  for (const char of expression) {
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (depth === 0 && operators.includes(char)) return true;
+  }
+  return false;
+}
+
+// Joins terms, with brackets around those that would otherwise be misread.
+function joinTerms(terms, operator, bracket) {
+  if (terms.length === 1) return terms[0];
+  return terms.map((t) => (hasOuter(t, bracket) ? `(${t})` : t)).join(operator);
+}
+
+function negate(expression) {
+  return hasOuter(expression, ".+⊕") || expression.endsWith("'") ? `(${expression})'` : `${expression}'`;
+}
+
 // ── deriveExpression ───────────────────────────────────────────────────────
 // Walks the wiring graph backward from a gate to build a boolean expression
 // string (e.g. "A.B+C'"). Shared logic is expanded every time it is used, so
@@ -87,17 +108,18 @@ export function deriveExpression(gate, gatesArray, wires, depth = 0, visited = n
   const slots = Object.keys(slotExprs).sort((a, b) => Number(a) - Number(b)).map((k) => slotExprs[k]);
   if (slots.length === 0) return gate.label || gate.type;
 
-  const wrap = (expr) => (expr.includes("+") || expr.includes("⊕") ? `(${expr})` : expr);
+  // NAND(A, A) is how a NAND works as a NOT gate; repeats add nothing.
+  const unique = [...new Set(slots)];
   switch (gate.type) {
     case "OUTPUT":
     case "BUFFER": return slots[0];
-    case "NOT": return `${wrap(slots[0])}'`;
-    case "AND": return slots.map(wrap).join(".");
-    case "NAND": return `(${slots.map(wrap).join(".")})'`;
-    case "OR": return slots.join("+");
-    case "NOR": return `(${slots.join("+")})'`;
-    case "XOR": return slots.join("⊕");
-    case "XNOR": return `(${slots.join("⊕")})'`;
+    case "NOT": return negate(slots[0]);
+    case "AND": return joinTerms(unique, ".", "+⊕");
+    case "NAND": return negate(joinTerms(unique, ".", "+⊕"));
+    case "OR": return joinTerms(unique, "+", "⊕");
+    case "NOR": return negate(joinTerms(unique, "+", "⊕"));
+    case "XOR": return joinTerms(slots, "⊕", "+");
+    case "XNOR": return negate(joinTerms(slots, "⊕", "+"));
    default: return `${gate.label || gate.type}(${slots.join(",")})`;
   }
 }
