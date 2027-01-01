@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { streamChatMessage } from "../../services/aiStream";
 import BoolMentorWidget from "./BoolMentorWidget";
 import { buildChatHistory, loadStoredMessages, saveStoredMessages } from "./chatSession";
@@ -156,7 +156,10 @@ describe("BoolMentorWidget", () => {
     ]);
     expect(followUp.context).toMatchObject({ currentCourse: "DLS", currentTopic: "boolean-algebra" });
     expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
-    expect(JSON.parse(window.sessionStorage.getItem("bool-mentor-messages:u1"))).toHaveLength(4);
+    // The chat is saved in an effect that can run just after the text appears.
+    await waitFor(() =>
+      expect(JSON.parse(window.sessionStorage.getItem("bool-mentor-messages:u1"))).toHaveLength(4),
+    );
   });
 
   test("offers topic-aware quick prompts", () => {
