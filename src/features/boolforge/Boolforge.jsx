@@ -10,7 +10,10 @@ import {
   CircuitCanvas,
   ToolbarRibbon,
   CreateComponentDialog,
+  EmptyCanvas,
+  GuidedTour,
 } from "./components";
+import { shouldOfferTour } from "./utils/tourState";
 import { useToast } from "../../shared/context/ToastContext";
 
 import {
@@ -126,6 +129,7 @@ const Boolforge = ({
     cancelRename,
 
     toggleInput,
+    setInputs,
 
     mergeInputGates,
     deleteWire,
@@ -226,32 +230,16 @@ const Boolforge = ({
     pendingFitRef.current = true;
   }, []);
 
-  const {
-    aiPrompt,
-    setAiPrompt,
-    hint,
-    setHint,
-    hintLoading,
-    hintError,
-    setHintError,
-    isGenLoading,
-    handleGenerateCircuit,
-    handleRequestHint,
-    preview,
-    placePreview,
-    discardPreview,
-    genError,
-    trySuggestion,
-    placedNote,
-    setPlacedNote,
-  } = useAI({
+  const ai = useAI({
     gates,
     wires,
-    inputGates,
-    outputGates,
+    activeSheetId,
     applyCircuit,
     onPlaced: fitAfterPlacing,
   });
+
+  // ── First-visit tour ─────────────────────────────────────────────────────
+  const [tourOpen, setTourOpen] = useState(() => !embedded && shouldOfferTour());
 
   // ── Custom component dialog ──────────────────────────────────────────────
   const toast = useToast();
@@ -487,6 +475,17 @@ const Boolforge = ({
     return () => cancelAnimationFrame(frame);
   }, [gates, fitToView]);
 
+  // A panel that opens on top of the circuit would hide part of it.
+  const fitRef = useRef(fitToView);
+  fitRef.current = fitToView;
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || window.innerWidth <= 900 || (!showAIPanel && !showSimulate)) return;
+    const edges = (selector) => [...container.querySelectorAll(selector)].map((el) => el.getBoundingClientRect());
+    const panelLeft = Math.min(...edges(".floating-panel").map((r) => r.left));
+    if (edges(".gate").some((r) => r.right > panelLeft)) fitRef.current();
+  }, [showAIPanel, showSimulate]);
+
   // ── Notify parent when circuit changes ───────────────────────────────────
   useEffect(() => {
     if (typeof onCircuitChange === "function") {
@@ -633,16 +632,6 @@ const Boolforge = ({
       <ToolbarRibbon
         embedded={embedded}
         containerRef={containerRef}
-        aiPrompt={aiPrompt}
-        setAiPrompt={setAiPrompt}
-        handleRequestHint={handleRequestHint}
-        hintLoading={hintLoading}
-        handleGenerateCircuit={handleGenerateCircuit}
-        isGenLoading={isGenLoading}
-        hint={hint}
-        hintError={hintError}
-        setHint={setHint}
-        setHintError={setHintError}
         inputGates={inputGates}
         outputGates={outputGates}
         canCreateComponent={canCreateComponent}
@@ -690,6 +679,7 @@ const Boolforge = ({
           )
         }
         showAI={showAIPanel}
+        onStartTour={embedded ? undefined : () => setTourOpen(true)}
         onToggleAI={() =>
           setShowAIPanel(
             (v) => !v
@@ -899,39 +889,15 @@ const Boolforge = ({
               false
             )
           }
-          aiPrompt={aiPrompt}
-          setAiPrompt={
-            setAiPrompt
-          }
-          handleRequestHint={
-            handleRequestHint
-          }
-          hintLoading={
-            hintLoading
-          }
-          handleGenerateCircuit={
-            handleGenerateCircuit
-          }
-          isGenLoading={
-            isGenLoading
-          }
-          hint={hint}
-          hintError={
-            hintError
-          }
-          setHint={setHint}
-          setHintError={
-            setHintError
-          }
-          aiResult={{
-            preview,
-            placePreview,
-            discardPreview,
-            genError,
-            trySuggestion,
-            placedNote,
-            setPlacedNote,
-          }}
+          ai={ai}
+          setInputs={setInputs}
+          onOpenSimulate={() => setShowSimulate(true)}
+          emptyState={embedded ? null : (
+            <EmptyCanvas
+              onPickExample={ai.openExample}
+              onDescribe={() => setShowAIPanel(true)}
+            />
+          )}
           showGridOverlay={
             showGridOverlay
           }
@@ -1057,6 +1023,8 @@ const Boolforge = ({
           cancelRename
         }
       />
+
+      {tourOpen && <GuidedTour onClose={() => setTourOpen(false)} />}
 
       <RelatedSeoLinks />
     </div>

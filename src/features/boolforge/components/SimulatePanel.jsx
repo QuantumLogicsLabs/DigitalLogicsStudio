@@ -2,6 +2,7 @@ import React from "react";
 import { Activity } from "lucide-react";
 import { FloatingPanel } from "./FloatingPanel";
 import { TruthTableGenerator } from "./TruthTable";
+import { LiveTruthTable } from "./LiveTruthTable";
 
 export const SimulatePanel = ({
   onClose,
@@ -9,6 +10,8 @@ export const SimulatePanel = ({
   outputGates,
   wires,
   toggleInput,
+  setInputs,
+  gates,
   evaluateGate,
   truthTable,
 }) => (
@@ -25,7 +28,12 @@ export const SimulatePanel = ({
           return (
             <div key={gate.id} className="input-toggle">
               <label>{gate.label}{driven ? " (linked)" : ""}</label>
-              <div
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(gate.inputValues[0])}
+                aria-label={gate.label}
+                disabled={driven}
                 className={`toggle-btn ${gate.inputValues[0] ? "on" : ""}`}
                 onClick={() => { if (!driven) toggleInput(gate); }}
                 style={driven ? { opacity: 0.4, cursor: "not-allowed" } : undefined}
@@ -50,6 +58,15 @@ export const SimulatePanel = ({
         ))}
       </div>
     )}
+
+    <LiveTruthTable
+      gates={gates}
+      wires={wires}
+      inputGates={inputGates}
+      outputGates={outputGates}
+      truthTable={truthTable}
+      setInputs={setInputs}
+    />
 
     <TruthTableGenerator truthTable={truthTable} />
   </FloatingPanel>

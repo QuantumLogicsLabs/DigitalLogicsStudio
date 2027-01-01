@@ -174,17 +174,10 @@ export const CircuitCanvas = ({
   showAIPanel,
   onCloseAIPanel,
 
-  aiPrompt,
-  setAiPrompt,
-  handleRequestHint,
-  hintLoading,
-  handleGenerateCircuit,
-  isGenLoading,
-  hint,
-  hintError,
-  setHint,
-  setHintError,
-  aiResult,
+  ai,
+  setInputs,
+  onOpenSimulate,
+  emptyState = null,
 
   comments = [],
   commentMode = false,
@@ -958,6 +951,8 @@ export const CircuitCanvas = ({
         fitToView={fitToView}
       />
 
+      {gates.length === 0 && !connectingFrom && emptyState}
+
       {showSimulate && (
         <SimulatePanel
           onClose={onCloseSimulate}
@@ -965,6 +960,8 @@ export const CircuitCanvas = ({
           outputGates={outputGates}
           wires={wires}
           toggleInput={toggleInput}
+          setInputs={setInputs}
+          gates={gates}
           evaluateGate={evaluateGate}
           truthTable={truthTable}
         />
@@ -972,18 +969,17 @@ export const CircuitCanvas = ({
 
       {showAIPanel && (
         <AIPanel
+          ai={ai}
           onClose={onCloseAIPanel}
-          aiPrompt={aiPrompt}
-          setAiPrompt={setAiPrompt}
-          handleRequestHint={handleRequestHint}
-          hintLoading={hintLoading}
-          handleGenerateCircuit={handleGenerateCircuit}
-          isGenLoading={isGenLoading}
-          hint={hint}
-          hintError={hintError}
-          setHint={setHint}
-          setHintError={setHintError}
-          {...aiResult}
+          hasCircuit={gates.length > 0}
+          onOpenSimulate={onOpenSimulate}
+          onSelectGate={(id) => {
+            setSelectedWireIds([]);
+            setSelectedGateIds([id]);
+          }}
+          onShowInputs={(values) => setInputs(new Map(
+            inputGates.filter((g) => g.label in values).map((g) => [g.id, values[g.label]])
+          ))}
         />
       )}
 

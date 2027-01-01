@@ -22,6 +22,7 @@ import {
   History,
   Settings2,
   HelpCircle,
+  Compass,
   Info,
   Keyboard,
   Boxes,
@@ -38,17 +39,6 @@ import { useSaveAndLoad, SaveLoadMenuItems, SaveLoadDialogs } from "./SaveAndLoa
 export const ToolbarRibbon = ({
   embedded,
   containerRef,
-  // AI
-  aiPrompt,
-  setAiPrompt,
-  handleRequestHint,
-  hintLoading,
-  handleGenerateCircuit,
-  isGenLoading,
-  hint,
-  hintError,
-  setHint,
-  setHintError,
   // inputs/outputs
   inputGates,
   outputGates,
@@ -81,6 +71,7 @@ export const ToolbarRibbon = ({
   onToggleSimulate,
   showAI,
   onToggleAI,
+  onStartTour,
 
   snapEnabled,
   setSnapEnabled,
@@ -315,6 +306,7 @@ export const ToolbarRibbon = ({
       <button
         className={`ribbon-button${showSimulate ? " ribbon-button--active" : ""}`}
         onClick={onToggleSimulate}
+        data-tour="simulate"
         title="Toggle Simulate panel"
       >
         <Activity size={15} strokeWidth={2} className="ribbon-btn-icon" />
@@ -327,6 +319,7 @@ export const ToolbarRibbon = ({
         <button
           className={`ribbon-button${showAI ? " ribbon-button--active" : ""}`}
           onClick={onToggleAI}
+          data-tour="ai"
           title="Toggle AI Assistant panel"
         >
           <Bot size={15} strokeWidth={2} className="ribbon-btn-icon" />
@@ -414,6 +407,17 @@ export const ToolbarRibbon = ({
             let you build several circuits in one project.
           </p>
         </RibbonMenuSection>
+        {onStartTour && (
+          <RibbonMenuItem
+            icon={Compass}
+            label="Take the tour"
+            description="Four quick steps through the editor"
+            onClick={() => {
+              closeMenu();
+              onStartTour();
+            }}
+          />
+        )}
         <RibbonMenuDivider />
         <RibbonMenuSection title="Controls">
           <ul className="ribbon-help-list">
