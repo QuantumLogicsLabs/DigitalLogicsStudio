@@ -14,6 +14,7 @@ import {
   EmptyCanvas,
   GuidedTour,
 } from "./components";
+import { resolvePorts } from "../../shared/utils/circuitProblemValidator";
 import { shouldOfferTour } from "./utils/tourState";
 import { getChallenge } from "./data/challenges";
 import { useToast } from "../../shared/context/ToastContext";
@@ -38,8 +39,12 @@ const Boolforge = ({
   initialWires = null,
   // Zoom/pan to show the whole circuit whenever initialGates is loaded.
   fitOnLoad = false,
-  // Gates to select on the canvas, e.g. the ones a hint is about.
-  highlightGateIds = null,
+  // A practice problem for the assistant to help with. Without one, an embedded
+  // canvas has no assistant.
+  problem = null,
+  assignment = null, // the learner's own gate-to-port mapping, if any
+  hintRequest = 0, // raise it to have the assistant give a hint
+  onCircuitReplaced, // the assistant put a whole new circuit on the canvas
 }) => {
   const { theme, toggle: toggleTheme } = useTheme();
 
@@ -230,17 +235,37 @@ const Boolforge = ({
   } = canvas;
 
   // ── AI ───────────────────────────────────────────────────────────────────
-  const fitAfterPlacing = useCallback(() => {
+  const handlePlaced = useCallback(() => {
     pendingFitRef.current = true;
-  }, []);
+    onCircuitReplaced?.();
+  }, [onCircuitReplaced]);
 
   const ai = useAI({
     gates,
     wires,
     activeSheetId,
     applyCircuit,
-    onPlaced: fitAfterPlacing,
+    onPlaced: handlePlaced,
+    problem,
+    assignment,
   });
+
+  // A problem's hints use the problem's names, which a gate may not have.
+  const showInputs = (values) => {
+    const ports = problem ? resolvePorts(gates, problem, assignment) : null;
+    const named = ports && !ports.error
+      ? ports.inputs.map((g, i) => [g, problem.inputs[i]])
+      : inputGates.map((g) => [g, g.label]);
+    setInputs(new Map(named.filter(([, name]) => name in values).map(([g, name]) => [g.id, values[name]])));
+  };
+
+  const askHintRef = useRef(ai.handleHint);
+  askHintRef.current = ai.handleHint;
+  useEffect(() => {
+    if (!hintRequest) return;
+    setShowAIPanel(true);
+    askHintRef.current();
+  }, [hintRequest]);
 
   // ── Challenge from the link (/boolforge?try=half-adder) ──────────────────
   const { search } = useLocation();
@@ -482,10 +507,6 @@ const Boolforge = ({
     setOutputCounter,
   ]);
 
-  useEffect(() => {
-    if (highlightGateIds) setSelectedGateIds(highlightGateIds);
-  }, [highlightGateIds, setSelectedGateIds]);
-
   // Runs after the loaded gates have rendered, so fitToView measures them.
   // The flag is cleared inside the frame: if gates change again first, the
   // cleanup cancels this frame and the next run schedules a fresh one.
@@ -703,11 +724,7 @@ const Boolforge = ({
         }
         showAI={showAIPanel}
         onStartTour={embedded ? undefined : () => setTourOpen(true)}
-        onToggleAI={() =>
-          setShowAIPanel(
-            (v) => !v
-          )
-        }
+        onToggleAI={embedded && !problem ? undefined : () => setShowAIPanel((v) => !v)}
         snapEnabled={snapEnabled}
         setSnapEnabled={
           setSnapEnabled
@@ -914,6 +931,7 @@ const Boolforge = ({
           }
           ai={ai}
           setInputs={setInputs}
+          onShowInputs={showInputs}
           onOpenSimulate={() => setShowSimulate(true)}
           emptyState={embedded ? null : (
             <EmptyCanvas

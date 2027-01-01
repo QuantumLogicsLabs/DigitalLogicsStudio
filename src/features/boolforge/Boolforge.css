@@ -1115,6 +1115,7 @@ h3.ai-label { margin-top: 14px; }
 .ai-action:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .ai-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ai-actions--start { margin-top: 10px; }
 .ai-actions .ai-action { display: flex; align-items: center; justify-content: center; gap: 6px; }
 
 .ai-actions .ai-action:last-child:nth-child(odd) { grid-column: 1 / -1; }

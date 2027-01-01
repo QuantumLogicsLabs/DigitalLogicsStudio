@@ -1170,8 +1170,8 @@ const problemsData = [
       { A: 1, B: 1, C: 0, F: 0 },
       { A: 1, B: 1, C: 1, F: 0 },
     ],
-    equations: ["F = C + A'B'"],
-    hint: "Group minterms 1,3,5 with don't-cares 0,2. Including d(0,2) lets you form a group of 4 (0,1,2,3 → A') and a pair (1,5 → B'C). Alternatively use don't-cares to extend to F = C + A'B'.",
+    equations: ["F = A' + B'C"],
+    hint: "Group minterms 1,3,5 with don't-cares 0,2. Including d(0,2) lets you form a group of 4 (0,1,2,3 → A') and a pair (1,5 → B'C). So F = A' + B'C.",
     inputs: ["A", "B", "C"],
     outputs: ["F"],
   },
@@ -1709,13 +1709,13 @@ const problemsData = [
       { D:1, C:1, B:1, A:1, a:0, b:0, c:0, d:0, e:0, f:0, g:0 },
     ],
     equations: [
-      "a = D'·C'·B'·A + D'·C·B'·A' + D'·C·B·A + D·C'·B·A' + D·C'·B·A",
-      "b = D'·C'·B'·A + D'·C'·B·A' + D'·C'·B·A + D'·C·B'·A + D'·C·B·A + D·C'·B'·A + D·C'·B·A",
-      "c = D'·C'·B·A' + D'·C·B'·A' + D'·C·B·A' + D·C'·B·A' + D·C'·B·A",
-      "d = D'·C'·B'·A + D'·C'·B·A' + D'·C'·B·A + D'·C·B'·A + D·C'·B·A'",
-      "e = D'·C'·B'·A + D'·C'·B·A + D'·C·B'·A' + D·C'·B'·A",
-      "f = D'·C'·B'·A + D'·C'·B·A' + D'·C'·B·A + D'·C·B'·A + D·C'·B·A' + D·C'·B·A",
-      "g = D'·C'·B'·A' + D'·C'·B'·A + D'·C·B·A' + D·C'·B·A' + D·C'·B·A"
+      "a = D'·B + D'·C·A + C'·B'·A' + D·C'·B'",
+      "b = D'·C' + C'·B' + D'·B'·A' + D'·B·A",
+      "c = D'·C + D'·A + C'·B'",
+      "d = C'·B'·A' + D'·C'·B + D'·B·A' + D'·C·B'·A + D·C'·B'",
+      "e = C'·B'·A' + D'·B·A'",
+      "f = D'·B'·A' + D'·C·B' + D'·C·A' + D·C'·B'",
+      "g = D'·C'·B + D'·C·B' + D'·C·A' + D·C'·B'"
     ],
     hint: "Treat each segment independently. For every segment, look at the truth table rows where it must be 1. Simplify using K‑maps – the invalid codes (10–15) can be used as don’t‑cares, but for this problem all invalid codes are forced to output 0.",
     inputs: ["D", "C", "B", "A"],
@@ -1755,7 +1755,7 @@ const problemsData = [
     equations: [
       "P3 = A1·A0·B1·B0",
       "P2 = A1·A0'·B1 + A1·B1·B0'",
-      "P1 = A1·A0·B0 + A1·B1'·B0 + A0·B1·B0' + A1'·A0·B1",
+      "P1 = A1·A0'·B0 + A1·B1'·B0 + A0·B1·B0' + A1'·A0·B1",
       "P0 = A0·B0"
     ],
     hint: "Multiply the two 2 bits numbers using the schoolbook method. A0·B0 gives LSB. Use AND gates for partial products and add them using half and full adders.",
@@ -1968,7 +1968,7 @@ function generateTruthTableForProblem(problem) {
         break;
       }
       case 23: { // K‑Map: POS Minimization
-        row.F = ((!row.A || row.B) && (row.A || !row.C)) ? 1 : 0;
+        row.F = ((!row.A || row.B) && (row.B || !row.C)) ? 1 : 0;
         break;
       }
       case 24: { // K‑Map: 4‑Variable with Don't‑Cares
