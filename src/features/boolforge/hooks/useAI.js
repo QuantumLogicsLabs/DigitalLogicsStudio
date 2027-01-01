@@ -9,6 +9,9 @@ import { compareCircuits, findWiringProblems } from "../utils/checkCircuit";
 import { buildSteps } from "../utils/buildSteps";
 import { loadLevel, saveLevel } from "../utils/gateFacts";
 import { makeHints } from "../utils/hintLevels";
+import { checkProblem, makeProblemHints } from "../utils/problemHints";
+import { solutionFromEquations, solves } from "../utils/problemSolution";
+import { trackPracticeEngagement } from "../../../shared/utils/analytics";
 
 const portNames = (gates, type) => gates.filter((g) => g.type === type).map((g) => g.label);
 
@@ -20,6 +23,9 @@ function describePorts(before, after) {
   const removed = old.filter((n) => !now.includes(n));
   return [added.length && `Adds ${added.join(", ")}.`, removed.length && `Removes ${removed.join(", ")}.`].filter(Boolean).join(" ");
 }
+
+// What Build starts with in a practice problem.
+const problemPrompt = ({ title, inputs, outputs }) => `${title.trim()} with inputs ${inputs.join(", ")} and outputs ${outputs.join(", ")}`;
 
 /**
  * The assistant: build, change, explain, check, fix and hint. One thing runs at
@@ -34,9 +40,12 @@ function describePorts(before, after) {
  *   { type: "challenge", title, text }  a circuit with a mistake to find
  * Answers about the circuit describe one exact circuit, so they disappear when it
  * is edited.
+ *
+ * In a practice problem, the problem is the goal: its own grader checks the
+ * circuit, with the learner's port assignment if there is one.
  */
-export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
-  const [aiPrompt, setAiPrompt] = useState("");
+export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced, problem = null, assignment = null }) {
+  const [aiPrompt, setAiPrompt] = useState(() => (problem ? problemPrompt(problem) : ""));
   const [busy, setBusy] = useState(null);
   const [answer, setAnswer] = useState(null);
 
@@ -126,13 +135,33 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     };
   }, []);
 
+  // ── Practice problem ─────────────────────────────────────────────────────
+  const solutionRef = useRef(null);
+  // A circuit that the problem's grader accepts, or an error.
+  const getSolution = useCallback(async () => {
+    if (solutionRef.current?.problem !== problem) {
+      let circuit = solutionFromEquations(problem);
+      if (!circuit) {
+        const { inputs, outputs, truthTable } = problem;
+        ({ circuit } = await request({ inputs, outputs, truthTable }));
+      }
+      if (!solves(circuit, problem)) throw new Error("I couldn't make a circuit that passes this problem's check. Try Hint instead.");
+      solutionRef.current = { problem, circuit, logic: null, title: problem.title.trim(), description: "", warning: "" };
+    }
+    return solutionRef.current;
+  }, [problem, request]);
+
+  const track = useCallback((action, params) => {
+    if (problem) trackPracticeEngagement(action, { problem_id: problem.id, problem_title: problem.title, ...params });
+  }, [problem]);
+
   // ── Build ────────────────────────────────────────────────────────────────
   const build = useCallback(
     (text) => run("build", async () => {
       const prompt = text.trim();
       try {
         if (!prompt) throw new Error("Describe the circuit you want first.");
-        const result = await request({ prompt });
+        const result = problem && prompt === problemPrompt(problem) ? await getSolution() : await request({ prompt });
         failedPromptRef.current = null;
         return canvasRef.current.gates.length === 0
           ? place(result, false, prompt)
@@ -143,7 +172,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
         throw error;
       }
     }),
-    [run, request, place]
+    [run, request, place, problem, getSolution]
   );
 
   const handleBuild = useCallback(() => build(aiPrompt), [build, aiPrompt]);
@@ -197,11 +226,12 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
   // What was typed counts, unless it couldn't be built or is what the circuit
   // on this sheet came from.
   const findGoal = useCallback(() => {
+    if (problem) return { title: problem.title };
     const placed = placedRef.current.get(canvasRef.current.sheetId);
     const typed = aiPrompt.trim();
     if (placed && (!typed || typed === placed.prompt || typed === failedPromptRef.current)) return { placed, title: placed.title };
     return typed && typed !== failedPromptRef.current ? { prompt: typed, title: typed } : null;
-  }, [aiPrompt]);
+  }, [aiPrompt, problem]);
 
   const getReference = useCallback(
     async (goal) => {
@@ -240,23 +270,36 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
       const canvas = canvasRef.current;
       // The simulator, not the AI, decides whether this is what it should be.
       // The AI only hears the goal when it is met, so it can't bend the facts.
-      const { placed } = findGoal() || {};
-      const met = Boolean(placed) && compareCircuits(canvas, placed.circuit).kind === "match";
-      const data = await ask("explain", canvas, { goal: met ? placed.title : "" });
+      track("request_explanation");
+      const { placed, title } = findGoal() || {};
+      const met = problem
+        ? checkProblem(canvas, problem, assignment).kind === "match"
+        : Boolean(placed) && compareCircuits(canvas, placed.circuit).kind === "match";
+      const data = await ask("explain", canvas, { goal: met ? title : "" });
+      let note = "";
+      if (problem && !met) note = `This doesn't solve ${title} yet. Choose Hint to find out why.`;
+      else if (placed && !met) note = `This no longer does the same as ${title}. If that isn't on purpose, choose Hint to find out why.`;
       return {
         type: "text",
         title: "How it works",
         text: data.hint,
-        note: placed && !met ? `This no longer does the same as ${placed.title}. If that isn't on purpose, choose Hint to find out why.` : "",
+        note,
         signature: canvas.signature,
       };
     }),
-    [run, ask, findGoal]
+    [run, ask, findGoal, track, problem, assignment]
   );
 
   const handleHint = useCallback(
     () => run("hint", async () => {
       const canvas = canvasRef.current;
+      if (problem) {
+        track("request_hint", { hint_level: 1 });
+        const found = makeProblemHints(canvas, problem, assignment, level);
+        return found.solved
+          ? { type: "check", ...checkProblem(canvas, problem, assignment), signature: canvas.signature }
+          : { type: "hint", ...found, shown: 1, signature: canvas.signature };
+      }
       const goal = findGoal();
       const connected = findWiringProblems(canvas.gates, canvas.wires).length === 0;
       // Without a login, or for a goal that can't be built, there is nothing to
@@ -273,7 +316,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
       const data = await ask("hint", canvas);
       return { type: "text", title: "Hint", text: data.hint, note: "This hint comes from the AI alone and wasn't checked by the simulator.", signature: canvas.signature };
     }),
-    [run, ask, findGoal, getReference, level]
+    [run, ask, findGoal, getReference, level, track, problem, assignment]
   );
 
   // Shows the next hint. With the last one, the AI adds why the fix works.
@@ -283,6 +326,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     const last = next.shown === next.levels.length && Boolean(next.finding);
     next.explaining = last;
     setAnswer(next);
+    track("request_hint", { hint_level: next.shown });
     if (!last) return;
     let why = "";
     try {
@@ -292,7 +336,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
       // The fix itself is already on screen.
     }
     setAnswer((a) => (a === next ? { ...a, why, explaining: false } : a));
-  }, [answer, ask]);
+  }, [answer, ask, track]);
 
   // ── Step by step ─────────────────────────────────────────────────────────
   const handleSteps = useCallback(() => {
@@ -309,6 +353,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
   const handleCheck = useCallback(
     () => run("check", async () => {
       const canvas = canvasRef.current;
+      if (problem) return { type: "check", ...checkProblem(canvas, problem, assignment), signature: canvas.signature };
       const problems = findWiringProblems(canvas.gates, canvas.wires);
       const goal = findGoal();
       const base = { type: "check", signature: canvas.signature, problems, canFix: Boolean(goal) };
@@ -317,12 +362,18 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
       const reference = await getReference(goal);
       return { ...base, ...compareCircuits(canvas, reference.circuit), goal: reference.title, unsure: Boolean(reference.warning) };
     }),
-    [run, findGoal, getReference]
+    [run, findGoal, getReference, problem, assignment]
   );
 
   const handleFix = useCallback(
     () => run("fix", async () => {
       const canvas = canvasRef.current;
+      if (problem) {
+        track("request_solution");
+        const found = checkProblem(canvas, problem, assignment);
+        if (found.kind === "match") return { type: "check", ...found, signature: canvas.signature };
+        return { type: "preview", kind: "fix", result: await getSolution(), prompt: aiPrompt.trim() };
+      }
       const goal = findGoal();
       if (!goal) throw new Error("Describe what the circuit should do in the box above, then choose Fix.");
       const reference = await getReference(goal);
@@ -332,7 +383,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
       }
       return { type: "preview", kind: "fix", result: reference, prompt: aiPrompt.trim() };
     }),
-    [run, findGoal, getReference, aiPrompt]
+    [run, findGoal, getReference, aiPrompt, track, problem, assignment, getSolution]
   );
 
   // ── Change ───────────────────────────────────────────────────────────────
@@ -373,6 +424,7 @@ export function useAI({ gates, wires, activeSheetId, applyCircuit, onPlaced }) {
     busy,
     answer: isCurrent ? answer : null,
     hasMemory: memory,
+    inProblem: Boolean(problem),
     handleBuild, trySuggestion, openExample, startChallenge,
     level, setLevel, reveal,
     handleExplain, handleHint, handleMoreHint, handleSteps, goToStep, handleCheck, handleFix, handleChange,

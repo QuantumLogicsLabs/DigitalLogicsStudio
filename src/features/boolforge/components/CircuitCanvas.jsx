@@ -176,6 +176,7 @@ export const CircuitCanvas = ({
 
   ai,
   setInputs,
+  onShowInputs,
   onOpenSimulate,
   emptyState = null,
 
@@ -980,9 +981,7 @@ export const CircuitCanvas = ({
             setSelectedWireIds([]);
             setSelectedGateIds(ids);
           }}
-          onShowInputs={(values) => setInputs(new Map(
-            inputGates.filter((g) => g.label in values).map((g) => [g.id, values[g.label]])
-          ))}
+          onShowInputs={onShowInputs}
         />
       )}
 

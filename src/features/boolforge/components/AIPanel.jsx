@@ -9,7 +9,7 @@ const listValues = (values) => Object.entries(values).map(([name, value]) => `${
 
 const PREVIEW_HEADING = { build: "", change: "Changed: ", fix: "Working version: " };
 
-const Preview = ({ answer, onPlace, onDiscard }) => {
+const Preview = ({ answer, oneSheet, onPlace, onDiscard }) => {
   const { result, kind, ports } = answer;
   const { gates, wires } = result.circuit;
   const inputs = gates.filter((g) => g.type === "INPUT").length;
@@ -28,8 +28,9 @@ const Preview = ({ answer, onPlace, onDiscard }) => {
       {result.description && <p className="ai-result-text">{result.description}</p>}
       {result.warning && <p className="ai-result-text ai-result-text--warning">{result.warning}</p>}
       <div className="ai-result-actions">
-        <button type="button" className="ai-action ai-action--primary" onClick={() => onPlace(first)}>{first.label}</button>
-        <button type="button" className="ai-action" onClick={() => onPlace(second)}>{second.label}</button>
+        {(oneSheet ? [replace] : [first, second]).map((choice, i) => (
+          <button key={choice.label} type="button" className={`ai-action${i === 0 ? " ai-action--primary" : ""}`} onClick={() => onPlace(choice)}>{choice.label}</button>
+        ))}
         <button type="button" className="ai-action ai-action--quiet" onClick={onDiscard}>Discard</button>
       </div>
     </section>
@@ -59,6 +60,15 @@ const CheckResult = ({ answer, onSelectGates, onShowInputs, onFix, onHint }) => 
             </li>
           ))}
         </ul>
+        {fix}
+      </section>
+    );
+  }
+  if (kind === "error") {
+    return (
+      <section className="ai-result ai-result--warn">
+        <h3 className="ai-result-title">Not ready to check yet</h3>
+        <p className="ai-result-text">{answer.error}</p>
         {fix}
       </section>
     );
@@ -99,7 +109,7 @@ const CheckResult = ({ answer, onSelectGates, onShowInputs, onFix, onHint }) => 
         {examples.map((e) => (
           <li key={e.step}>
             {memory
-              ? `Step ${e.step}: ${e.output} is ${e.got}, but should be ${e.expected}.`
+              ? e.text || `Step ${e.step}: ${e.output} is ${e.got}, but should be ${e.expected}.`
               : (
                 <button type="button" title="Set these inputs on the canvas" onClick={() => onShowInputs(e.inputs)}>
                   When {listValues(e.inputs)}: {e.output} is {e.got}, but should be {e.expected}.
@@ -114,7 +124,7 @@ const CheckResult = ({ answer, onSelectGates, onShowInputs, onFix, onHint }) => 
   );
 };
 
-export const Dismiss = ({ onClick }) => (
+const Dismiss = ({ onClick }) => (
   <button type="button" className="dismiss-hint" aria-label="Dismiss" onClick={onClick}>
     <X size={13} strokeWidth={2.5} />
   </button>
@@ -122,7 +132,7 @@ export const Dismiss = ({ onClick }) => (
 
 const MORE_HINT = ["", "Show me where", "Show me the fix"];
 
-export const Hints = ({ answer, onMore, onDismiss, onSelectGates, onShowInputs }) => {
+const Hints = ({ answer, onMore, onDismiss, onSelectGates, onShowInputs }) => {
   const { levels, shown, why, explaining, unsure } = answer;
   const { gateIds } = levels[shown - 1];
 
@@ -215,6 +225,14 @@ export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGates
         {busy === "build" ? "Building…" : "Build"}
       </button>
 
+      {ai.inProblem && !hasCircuit && (
+        <div className="ai-actions ai-actions--start">
+          <button type="button" className="ai-action" disabled={Boolean(busy)} onClick={ai.handleHint}>
+            <Lightbulb size={14} strokeWidth={2} aria-hidden="true" /> Where do I start?
+          </button>
+        </div>
+      )}
+
       {hasCircuit && (
         <>
           <div className="ai-section-head">
@@ -276,7 +294,7 @@ export const AIPanel = ({ ai, onClose, hasCircuit, onOpenSimulate, onSelectGates
             )}
           </div>
         )}
-        {answer?.type === "preview" && <Preview answer={answer} onPlace={ai.placePreview} onDiscard={ai.dismiss} />}
+        {answer?.type === "preview" && <Preview answer={answer} oneSheet={ai.inProblem} onPlace={ai.placePreview} onDiscard={ai.dismiss} />}
         {answer?.type === "check" && <CheckResult answer={answer} onSelectGates={onSelectGates} onShowInputs={onShowInputs} onFix={ai.handleFix} onHint={ai.handleHint} />}
         {answer?.type === "hint" && <Hints answer={answer} onMore={ai.handleMoreHint} onDismiss={ai.dismiss} onSelectGates={onSelectGates} onShowInputs={onShowInputs} />}
         {answer?.type === "steps" && <Steps answer={answer} onGo={ai.goToStep} onDone={ai.dismiss} />}

@@ -315,7 +315,7 @@ export const ToolbarRibbon = ({
 
       <div className="ribbon-divider" />
 
-      {!embedded && (
+      {onToggleAI && (
         <button
           className={`ribbon-button${showAI ? " ribbon-button--active" : ""}`}
           onClick={onToggleAI}

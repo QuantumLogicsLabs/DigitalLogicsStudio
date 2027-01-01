@@ -29,14 +29,13 @@ function unusedInputs(problem) {
 
 function latchHints(result, circuit, problem) {
   const row = result.rows.find((r) => !r.pass);
-  const output = problem.outputs.find((name) => row.got[name] !== Number(row.expected[name]));
+  const output = wrongOutput(row, problem);
   const gateIds = gatesBehind(output, circuit.gates, circuit.wires);
   const equation = equationFor(problem, output);
-  const start = row.after ? `Set ${show(row.after, problem.inputs)}, then ` : "Set ";
   return [
     {
       title: "Nudge",
-      text: `${start}${show(row.inputs, problem.inputs)}. ${output} is ${row.got[output]}, but should ${row.holds ? "stay" : "be"} ${Number(row.expected[output])}.`,
+      text: latchProblem(row, problem),
     },
     {
       title: "Where to look",
@@ -47,6 +46,53 @@ function latchHints(result, circuit, problem) {
     },
     { title: "How to fix it", text: equation ? `${output} should be ${equation}. Compare that with your gates.` : `Compare the path to ${output} with the truth table.`, gateIds },
   ];
+}
+
+// The circuit with the problem's names on its ports, as the grader sees it.
+function withPortNames({ gates, wires }, ports, { inputs, outputs }) {
+  const names = new Map([...ports.inputs.map((g, i) => [g.id, inputs[i]]), ...ports.outputs.map((g, i) => [g.id, outputs[i]])]);
+  return { gates: gates.map((g) => (names.has(g.id) ? { ...g, label: names.get(g.id) } : g)), wires };
+}
+
+const wrongOutput = (row, problem) => problem.outputs.find((name) => row.got[name] !== Number(row.expected[name]));
+
+// What goes wrong in a row of a latch's table.
+function latchProblem(row, problem) {
+  const output = wrongOutput(row, problem);
+  const start = row.after ? `Set ${show(row.after, problem.inputs)}, then ` : "Set ";
+  return `${start}${show(row.inputs, problem.inputs)}. ${output} is ${row.got[output]}, but should ${row.holds ? "stay" : "be"} ${Number(row.expected[output])}.`;
+}
+
+/** What the grader says about the circuit, for the assistant's Check. */
+export function checkProblem(canvas, problem, assignment) {
+  const base = { goal: problem.title, problems: [], canFix: true };
+  const memory = needsMemory(problem);
+  const { pass, rows, error } = validateCircuit(canvas.gates, canvas.wires, problem, assignment);
+  if (error) return { ...base, kind: "error", error };
+  if (pass) return { ...base, kind: "match", total: rows.length, memory };
+
+  const circuit = withPortNames(canvas, resolvePorts(canvas.gates, problem, assignment), problem);
+  const problems = findWiringProblems(circuit.gates, circuit.wires, unusedInputs(problem));
+  if (problems.length) return { ...base, kind: "wiring", problems };
+  const wrong = rows.filter((row) => !row.pass);
+  return {
+    ...base,
+    kind: "differs",
+    total: rows.length,
+    wrong: wrong.length,
+    memory,
+    examples: wrong.slice(0, 3).map((row) => {
+      const output = wrongOutput(row, problem);
+      return {
+        step: rows.indexOf(row) + 1,
+        inputs: Object.fromEntries(problem.inputs.map((name) => [name, Number(row.inputs[name])])),
+        output,
+        got: row.got[output],
+        expected: Number(row.expected[output]),
+        ...(memory && { text: latchProblem(row, problem) }),
+      };
+    }),
+  };
 }
 
 /**
@@ -77,8 +123,7 @@ export function makeProblemHints({ gates, wires }, problem, assignment, learner)
   if (result.error) return { levels: [{ title: "No check for this one", text: result.error }] };
 
   // From here on, use the problem's names, as the grader does.
-  const names = new Map([...ports.inputs.map((g, i) => [g.id, inputs[i]]), ...ports.outputs.map((g, i) => [g.id, outputs[i]])]);
-  const circuit = { gates: gates.map((g) => (names.has(g.id) ? { ...g, label: names.get(g.id) } : g)), wires };
+  const circuit = withPortNames({ gates, wires }, ports, problem);
 
   if (needsMemory(problem)) {
     const [loose] = findWiringProblems(circuit.gates, wires);
