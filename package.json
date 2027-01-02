@@ -34,6 +34,7 @@
   "scripts": {
     "prebuild": "node scripts/generateSeoAssets.js",
     "start": "react-scripts start",
+    "dev": "react-scripts start",
     "build": "react-scripts build",
     "postbuild": "node scripts/runReactSnap.js",
     "test": "react-scripts test",
